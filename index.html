@@ -716,7 +716,7 @@ function stepUnit(u,dt){
   if(u.job==='n'){
     if(u.flee){if(go(u,u.home,115,dt)){u.flee=0;u.wait=1}return}
     let c=null;for(const k of S.coins)if(k.y>=-3&&ab(k.x-u.x)<190&&(!c||ab(k.x-u.x)<ab(c.x-u.x)))c=k;
-    if(c){if(go(u,c.x,62,dt)){S.coins.splice(S.coins.indexOf(c),1);u.job='v';u.tx=0;S.st.rec++;u.side=S.st.rec%2?-1:1;burst(u.x,-30,8,'#f0b444');snd('get',u.x);if(R()<.65&&!nk.q)nTalk(u,nsec(NLINES.al))}}
+    if(c){if(go(u,c.x,62,dt)){S.coins.splice(S.coins.indexOf(c),1);u.job='v';u.tx=0;S.st.rec++;u.side=S.st.rec%2?-1:1;burst(u.x,-30,8,'#f0b444');snd('get',u.x);if(R()<.2&&!nk.q)nTalk(u,nsec(NLINES.al))}}
     else loiter(u,u.home,55,dt);
     return;
   }
@@ -994,7 +994,7 @@ function strike(u){ // gölge bir insana dokundu
   if(u.job==='v'){ // köylü ölmez: en yakın obaya kaçar, yeniden göçer olur
     let h=0;for(const d of[-1,1])for(const c of camps(d))if(!isYayla(d*c)&&(!h||ab(d*c-u.x)<ab(h-u.x)))h=d*c; // yayla olmuş obaya gitmez
     const son=!h;if(son){const d=sg(u.x)||u.side;h=d*(eg(d)-60)} // oba kalmadıysa haritanın sonunda bekler
-    u.job='n';u.flee=1;if(R()<.35)nTalk(u,nsec(NLINES.kac));u.home=u.tx=h+(R()-.5)*60;u.want='';u.side=sg(h);u.rd=u.run=0;
+    u.job='n';u.flee=1;if(R()<.1)nTalk(u,nsec(NLINES.kac));u.home=u.tx=h+(R()-.5)*60;u.want='';u.side=sg(h);u.rd=u.run=0;
     if(S.fday!==S.day){S.fday=S.day;say(son?'Köylü ormana kaçtı':'Köylü kampa kaçtı',(son?'Haritanın '+(h<0?'batı':'doğu')+' ucunda bekliyor. ':'')+'Bir altınla yeniden katılır.')}} // günde bir kez haber verilir
   else{u.job='v';u.rd=u.run=0;if(u.mine&&u.dep>=1)u.esc=spot(u.mine)?.x||u.x;else u.dep=0;u.mine=u.work=0;u.want='';u.tower=0;u.farm=0;u.up=0}
 }
@@ -1339,7 +1339,7 @@ const NSOHBET=[
   ['Hekim ne dedi?','Altı ayım varmış.','Üzüldün mü?','Param üç aylığına yetiyordu.']];
 let nk={t:4,q:null},nson=[];
 const nsec=(L,b=n=>n)=>{let P=L.filter(t=>!nson.includes(b(t)));if(!P.length)P=L;const t=P[R()*P.length|0];nson.push(b(t));if(nson.length>45)nson.shift();return t};
-function nTalk(u,t,h=90){if(mode==='menu')return;talk(u,[t],'koylu',Math.max(2.4,t.length*.062),h);nk.t=Math.max(nk.t,8+R()*9)}
+function nTalk(u,t,h=90){if(mode==='menu')return;talk(u,[t],'koylu',Math.max(2.4,t.length*.062),h);nk.t=Math.max(nk.t,36+R()*30)}
 function koyluLaf(dt){
   const dur=u=>{u.tx=u.x;u.wait=Math.max(u.wait||0,3)};
   if(nk.q){const q=nk.q;if((q.t-=dt)>0)return;const u=S.units.find(o=>o.id===q.id[q.i%2]),o=S.units.find(o=>o.id===q.id[1-q.i%2]);
