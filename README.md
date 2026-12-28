@@ -21,4 +21,6 @@ Tarayıcıda oynanan ocak savunma oyunu. Göçerleri altınla yanına çek, sur 
 
 Telefonda ekrandaki düğmelerle oynanır. Oyunda küfürlü sözler vardır.
 
+Diller: Türkçe ve Русский, menünün sağ üstünden seçilir. İki oyuncu ayrı dillerde oynayabilir.
+
 Oyuncuları buluşturmak için [PeerJS](https://peerjs.com) kullanılır (MIT lisansı, `PEERJS-LICENSE.txt`).
