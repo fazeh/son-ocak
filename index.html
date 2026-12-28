@@ -1708,12 +1708,12 @@ function testHarita(r){
   if(!TEST&&mode==='pause')save();const o=TEST||mode==='pause'?S:saved()||fresh(),c=JSON.parse(JSON.stringify(o));c.realm=r;c.end=0;TEST=1;play(c);say('Test: '+['Bozkır','Sonbahar','Kış'][r-1],'Bu deneme kaydedilmez, asıl oyunun olduğu gibi duruyor.');
 }
 function testBitir(){TEST=0;const s=saved();if(s)play(s);else{S=scene();mode='menu';menu('Son Ocak',$('mp').textContent,'Yeni oyun','')}}
-function save(){if(role==='guest'||TEST)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function save(){if(role==='guest'||TEST||!S||!S.p||S.end)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 function saved(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1&&!s.end?s:null}catch{return null}}
 function ui(){coUi();$('tst').hidden=true;$('ktb').hidden=role==='guest'||!!TEST||mode!=='pause'&&mode!=='menu';if(mode==='play')$('ktp').hidden=true;$('tsx').hidden=!TEST;$('tsy').textContent=TEST?'Test sürüyor:':'Test haritası:';if(touch)$('keys').textContent='Oklarla sür. Altın düğmesi göçere altın atar, yapıya basılı tutunca öder.';const p=mode==='play';$('hud').hidden=$('goal').hidden=!p;$('pad').hidden=!(p&&touch);$('menu').hidden=p}
 function menu(t,p,a,b,dim){NET.note='';$('mt').textContent=t;$('mp').textContent=p;$('new').textContent=a;$('con').hidden=!b;if(b)$('con').textContent=b;$('new').classList.toggle('go',!b);$('con').classList.toggle('go',!!b);$('menu').classList.toggle('dim',!!dim);$('nxt').hidden=true;ui();(b?$('con'):$('new')).focus({preventScroll:true})}
 function play(s){bubs=[];S=grow(s);ME='p';cam=S.p.x;fx=[];tun=[];fell=[];K.l=K.r=K.g=K.p=0;idle=peek=0;for(const k in TR)delete TR[k];mode='play';ui();hudKey='';cv.focus();wakeAudio();newWorld()}
-function pause(){if(mode!=='play')return;mode='pause';if(role==='guest'){K.l=K.r=K.g=K.p=0;return menu('Mola','Oyun arkadaşında sürüyor, sen dönene dek atın olduğu yerde bekler.','Oyundan ayrıl','Devam et',1)}shout();menu('Mola',rname(realm())+', '+S.day+'. gün. Oyun her sabah kendiliğinden kaydedilir.','Baştan başla','Devam et',1);if(S.won)$('nxt').hidden=false}
+function pause(){if(mode!=='play')return;mode='pause';if(role==='guest'){K.l=K.r=K.g=K.p=0;return menu('Mola','Oyun arkadaşında sürüyor, sen dönene dek atın olduğu yerde bekler.','Oyundan ayrıl','Devam et',1)}shout();save();menu('Mola',rname(realm())+', '+S.day+'. gün. '+(TEST?'Test haritası kaydedilmez.':'Oyunun kaydedildi, sekmeyi kapatabilirsin.'),'Baştan başla','Devam et',1);if(S.won)$('nxt').hidden=false}
 const retry=()=>{try{const s=JSON.parse(localStorage.getItem(KEY+'-r'));return s&&s.v===1?s:null}catch{return null}};
 function finish(w){
   const o=S.st;mode=w?'won':'lost';shout();if(!w&&!TEST)try{localStorage.removeItem(KEY)}catch{}
@@ -1723,7 +1723,14 @@ function finish(w){
     else menu('Ocak söndü',(S.boss===2?'Dev Gölge ateşi boğdu. ':'Gölgeler ateşi boğdu. ')+t,again?'Baştan başla':'Yeniden dene',again?'Bu diyarı yeniden dene':'',1)},w?300:1200);
 }
 for(const b of document.querySelectorAll('#tst [data-r]'))b.onclick=()=>testHarita(+b.dataset.r);$('tsx').onclick=testBitir;
-$('new').onclick=()=>{if(role==='guest')return leave();TEST=0;try{localStorage.removeItem(KEY+'-r')}catch{}play(fresh());say('1. gün')};
+// oynarken 15 saniyede bir, sekme kapanırken de kaydeder
+setInterval(()=>{if(mode==='play')save()},15000);
+addEventListener('pagehide',()=>{if(mode==='play'||mode==='pause')save()});
+let yeniT=0; // süren kayıt varken yeni oyun iki basış ister
+$('new').onclick=()=>{if(role==='guest')return leave();
+  const e=saved(),b=$('new');if(e&&e.day>1&&!yeniT){const t=b.textContent;b.textContent=e.day+'. gün silinsin mi?';yeniT=setTimeout(()=>{yeniT=0;if(b.textContent.endsWith('silinsin mi?'))b.textContent=t},3500);return}
+  clearTimeout(yeniT);yeniT=0;try{if(e)localStorage.setItem(KEY+'-yedek',JSON.stringify(e))}catch{}
+  TEST=0;try{localStorage.removeItem(KEY+'-r')}catch{}play(fresh());say('1. gün')};
 $('con').onclick=()=>{if(mode==='pause'||mode==='won'){mode='play';ui();shout()}else if(mode==='lost'){const s=retry();if(s){play(s);save();say(rname(realm()))}}else{const s=saved();if(s)play(s)}};
 $('nxt').onclick=nextRealm;
 $('pau').onclick=pause;
