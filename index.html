@@ -91,7 +91,7 @@ html[lang=ru] #menu h1{font-family:"Ruslan Display",Georgia,serif;font-size:clam
   <div id="oda"><div id="od0"><button id="odb">Oda kur</button><span>ya da</span><input id="odi" maxlength="5" placeholder="KOD" aria-label="Oda kodu" autocapitalize="characters" autocomplete="off" spellcheck="false"><button id="odj">Katıl</button></div><div id="od1" hidden><b id="odk"></b><button id="odl">Kodu kopyala</button><button id="odx">Odayı kapat</button></div><p id="odt" hidden></p></div>
   <div id="cob"><button id="join" class="go" hidden>Arkadaşının oyununa katıl</button><button id="co" hidden>Birlikte oyna</button><p id="cop" hidden></p></div>
   <div id="kt"><button id="ktb" hidden>Kaydı taşı</button><div id="ktp" hidden><p id="ktm"></p><textarea id="ktx" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Kayıt kodu"></textarea><div><button id="ktk">Kodu kopyala</button><button id="kty">Kutudaki kodu yükle</button><button id="ktz">Kapat</button></div></div></div>
-  <div id="keys"><span><b>A</b><b>D</b>veya oklar: sür</span><span><b>Shift</b>dörtnal</span><span><b>Boşluk</b>basılı tut: altın koy</span><span><b>Yukarı ok</b>ulu ağaca çık, in</span><span><b>P</b>duraklat</span></div>
+  <div id="keys"><span><b>A</b><b>D</b>veya oklar: sür</span><span><b>Shift</b>dörtnal</span><span><b>Boşluk</b>basılı tut: altın koy</span><span><b>Yukarı ok</b>ulu ağaca çık, in; ağaç işaretini geri al</span><span><b>P</b>duraklat</span></div>
 </div>
 
 <script>/* PeerJS 1.5.5, MIT lisansı, https://peerjs.com */
@@ -587,13 +587,13 @@ PARCA=[
 {ad:'Yosun',yer:'orman',z:'pent',k:50,e:.38,o:[3,3],A:'3:4 4:2|5:5 .:1|4:2 3:2 2:2|3:5 .:1',B:'6:4 5:2|4:5 .:1|3:2 2:2 1:2|1:5 .:1',ka:'0 3 5 0',kb:'0 5 3 0',d:0,l:['kanun','ney','kanun']},
 {ad:'Akşam',yer:'aksam',z:'hic',k:50,e:.33,o:[4,4],A:'5:3 4:1 3:2 2:2|3:3 2:1 1:4|1:1 2:1 3:2 4:2 5:2|4:3 3:1 2:3 .:1',B:'8:3 7:1 6:2 5:2|6:3 5:1 4:4|5:1 4:1 3:2 4:1 3:1 2:2|3:1 2:1 1:6',ka:'0 0 5 1',kb:'0 5 1 0',d:.5,l:['ney','saz','ney']},
 {ad:'Kor',yer:'aksam',z:'min',k:52,e:.32,o:[2,2,2],A:'1:2 5:3 4:1|3:4 2:2|3:2 6:3 5:1|4:4 3:2',B:'5:2 8:3 7:1|6:4 5:2|4:2 3:2 2:2|1:6',ka:'0 3 8 5',kb:'0 8 7 0',d:.5,l:['saz','ney','kanun']},
-{ad:'Nöbet',yer:'gece',z:'fri',k:47,e:.36,o:[4,4],A:'1:3 2:1 1:4|.:2 5:3 4:1 3:2|2:2 3:2 4:4|.:8',B:'5:3 6:1 5:4|.:2 4:3 3:1 2:2|3:3 2:1 0:4|1:6 .:2',ka:'0 3 10 0',kb:'3 5 10 0',d:.4,l:['saz','ney','saz']},
-{ad:'Yıldız',yer:'gece',z:'min',k:50,e:.37,o:[3,3],A:'5:3 3:3|4:2 3:1 1:3|3:3 5:3|4:5 .:1',B:'8:3 7:3|6:2 5:1 3:3|4:3 2:3|1:5 .:1',ka:'0 5 3 10',kb:'8 3 7 0',d:.3,l:['kanun','ney','kanun']},
-{ad:'Sur',yer:'savas',z:'hic',k:45,e:.19,o:[3,3,2],A:'1:2 1:1 2:1 3:2 2:1 1:1|5:2 5:1 6:1 5:4|4:2 4:1 5:1 4:1 3:1 2:2|3:1 2:1 1:2 1:4',B:'8:2 8:1 7:1 6:2 5:2|6:2 6:1 5:1 4:4|5:1 4:1 3:2 4:1 3:1 2:2|1:2 2:1 0:1 1:4',ka:'0 0 5 0',kb:'0 5 1 0',d:2,l:['boru','saz','boru','saz']},
-{ad:'Akın',yer:'savas',z:'fri',k:47,e:.185,o:[3,2,2],A:'1:3 5:2 4:2|3:3 2:2 1:2|1:3 5:2 6:2|5:5 .:2',B:'8:3 7:2 6:2|7:3 6:2 5:2|6:1 5:1 4:1 3:2 4:2|3:3 1:4',ka:'0 1 0 0',kb:'8 10 5 0',d:2,l:['saz','boru','saz','boru']},
-{ad:'Dörtnal',yer:'savas',z:'min',k:45,e:.18,o:[3,3],A:'1:1 1:1 1:1 5:3|4:1 3:1 4:1 5:3|1:1 1:1 1:1 6:2 5:1|4:3 3:3',B:'8:3 7:2 8:1|6:3 8:3|6:1 5:1 4:1 5:1 4:1 3:1|3:3 1:3',ka:'0 3 8 5',kb:'0 8 5 0',d:2,l:['saz','boru','boru','saz']},
-{ad:'Kanlı ay',yer:'kizil',z:'cift',k:43,e:.18,o:[3,3],A:'1:3 1:1 2:1 3:1|2:3 4:3|5:3 5:1 6:1 7:1|6:3 8:3',B:'8:3 7:1 6:1 5:1|6:3 4:3|5:1 4:1 3:1 4:1 3:1 2:1|1:6',ka:'0 1 0 8',kb:'0 5 1 0',d:2.4,l:['boru','saz','boru']},
-{ad:'Dev Gölge',yer:'dev',z:'fri',k:40,e:.17,o:[3,3,2,2],A:'1:4 1:2 2:2 1:2|4:4 3:2 2:2 1:2|1:4 1:2 5:2 4:2|3:4 2:6',B:'8:4 7:2 6:2 5:2|6:4 5:2 4:2 3:2|4:2 3:2 2:2 3:2 2:2|1:10',ka:'0 5 0 1',kb:'0 8 1 0',d:2.8,l:['boru','boru','saz']}];
+{ad:'Nöbet',yer:'gece',ag:1,z:'fri',k:40,e:.27,o:[4,4],A:'1:3 2:1 1:4|.:2 5:3 4:1 3:2|2:2 3:2 4:4|.:8',B:'5:3 6:1 5:4|.:2 4:3 3:1 2:2|3:3 2:1 0:4|1:6 .:2',ka:'0 3 10 0',kb:'3 5 10 0',d:.4,l:['saz','ney','saz']},
+{ad:'Yıldız',yer:'gece',ag:1,z:'min',k:41,e:.28,o:[3,3],A:'5:3 3:3|4:2 3:1 1:3|3:3 5:3|4:5 .:1',B:'8:3 7:3|6:2 5:1 3:3|4:3 2:3|1:5 .:1',ka:'0 5 3 10',kb:'8 3 7 0',d:.3,l:['kanun','ney','kanun']},
+{ad:'Sur',yer:'savas',ag:2,z:'hic',k:40,e:.19,o:[3,3,2],A:'1:2 1:1 2:1 3:2 2:1 1:1|5:2 5:1 6:1 5:4|4:2 4:1 5:1 4:1 3:1 2:2|3:1 2:1 1:2 1:4',B:'8:2 8:1 7:1 6:2 5:2|6:2 6:1 5:1 4:4|5:1 4:1 3:2 4:1 3:1 2:2|1:2 2:1 0:1 1:4',ka:'0 0 5 0',kb:'0 5 1 0',d:2,l:['boru','saz','boru','saz']},
+{ad:'Akın',yer:'savas',ag:2,z:'fri',k:41,e:.185,o:[3,2,2],A:'1:3 5:2 4:2|3:3 2:2 1:2|1:3 5:2 6:2|5:5 .:2',B:'8:3 7:2 6:2|7:3 6:2 5:2|6:1 5:1 4:1 3:2 4:2|3:3 1:4',ka:'0 1 0 0',kb:'8 10 5 0',d:2,l:['saz','boru','saz','boru']},
+{ad:'Dörtnal',yer:'savas',ag:2,z:'min',k:38,e:.18,o:[3,3],A:'1:1 1:1 1:1 5:3|4:1 3:1 4:1 5:3|1:1 1:1 1:1 6:2 5:1|4:3 3:3',B:'8:3 7:2 8:1|6:3 8:3|6:1 5:1 4:1 5:1 4:1 3:1|3:3 1:3',ka:'0 3 8 5',kb:'0 8 5 0',d:2,l:['saz','boru','boru','saz']},
+{ad:'Kanlı ay',yer:'kizil',ag:3,z:'cift',k:38,e:.18,o:[3,3],A:'1:3 1:1 2:1 3:1|2:3 4:3|5:3 5:1 6:1 7:1|6:3 8:3',B:'8:3 7:1 6:1 5:1|6:3 4:3|5:1 4:1 3:1 4:1 3:1 2:1|1:6',ka:'0 1 0 8',kb:'0 5 1 0',d:2.4,l:['boru','saz','boru']},
+{ad:'Dev Gölge',yer:'dev',ag:3,z:'fri',k:36,e:.17,o:[3,3,2,2],A:'1:4 1:2 2:2 1:2|4:4 3:2 2:2 1:2|1:4 1:2 5:2 4:2|3:4 2:6',B:'8:4 7:2 6:2 5:2|6:4 5:2 4:2 3:2|4:2 3:2 2:2 3:2 2:2|1:10',ka:'0 5 0 1',kb:'0 8 1 0',d:2.8,l:['boru','boru','saz']}];
 const hz=m=>440*Math.pow(2,(m-69)/12);
 const MUZIK=.28;let MC=null,muz=null,sonP={},savasT=0;
 // çalgılar bir kez hesaplanıp saklanır: tel sesi (Karplus-Strong), davullar ve taş oda yankısı
@@ -606,15 +606,22 @@ function calgilar(C){
     tek=buf(.16,a=>{let l=0,h=0;for(let i=0;i<a.length;i++){const t=i/sr;l+=.5*(N()-l);h+=.12*(l-h);a[i]=(l-h)*Math.exp(-t*42)*1.1+sin(TAU*410*t)*Math.exp(-t*46)*.45}}),
     zil=buf(.22,a=>{let l=0;for(let i=0;i<a.length;i++){const t=i/sr,n=N();l+=.35*(n-l);a[i]=(n-l)*Math.exp(-t*26)*.45*(.6+.4*sin(TAU*31*t))}}),
     kos=buf(1.3,a=>{let f=0,l=0;for(let i=0;i<a.length;i++){const t=i/sr;f+=TAU*(43+34*Math.exp(-t*22))/sr;l+=.05*(N()-l);a[i]=sin(f)*Math.exp(-t*3.6)*.95+l*Math.exp(-t*13)*1.6}});
+  // gecenin ağır çalgıları: derin davul, sert bas yaylı (mi, 40), erkek korosu (re, 50) ve örs
+  const doy=(x,k)=>Math.tanh(x*k)/Math.tanh(k),
+    dav=buf(1.1,a=>{let f=0,g=0,l=0,h=0;for(let i=0;i<a.length;i++){const t=i/sr;f+=TAU*(58+92*Math.exp(-t*30))/sr;g+=TAU*(116+70*Math.exp(-t*40))/sr;l+=.09*(N()-l);h+=.5*(N()-h);a[i]=doy(sin(f)*Math.exp(-t*6.2)*.95+sin(g)*Math.exp(-t*10)*.6+l*Math.exp(-t*22)*3+h*Math.exp(-t*120)*.6,1.9)*.95*Math.min(1,(a.length-i)/(sr*.1))}}),
+    kon=buf(.5,a=>{const F=hz(40);let p=0,q=.37,w=.1,l=0,l2=0,n=0;for(let i=0;i<a.length;i++){const t=i/sr;p=(p+F*.9965/sr)%1;q=(q+F*1.0035/sr)%1;n+=.3*(N()-n);w=(w+F*2.004/sr)%1;const x=doy((p*2-1)*.6+(q*2-1)*.6+(w*2-1)*.55+n*.8*Math.exp(-t*60),2.2),c=.1+.42*Math.exp(-t*11);l+=c*(x-l);l2+=c*(l-l2);a[i]=l2*Math.min(1,t/.004)*Math.exp(-t*7.5)*Math.min(1,(a.length-i)/(sr*.05))}}),
+    ors=buf(1.2,a=>{const P=[311,498,743,1127,1694,2389].map((f,i)=>[TAU*f/sr,3.2+i*2.1,.34/(1+i*.35)]);for(let i=0;i<a.length;i++){const t=i/sr;let y=N()*Math.exp(-t*130)*.5;for(const[w,k,g]of P)y+=sin(w*i)*Math.exp(-t*k)*g;a[i]=y*.6*Math.min(1,(a.length-i)/(sr*.2))}}),
+    kor=buf(3.4,a=>{const F=hz(50),V=[];for(let v=0;v<7;v++)V.push({p:R(),d:1+(v-3)*.0036,w:4.4+R()*1.6,f:R()*TAU});const Z=[[430,60,1],[780,90,.62],[2350,160,.16],[2900,200,.08]].map(([f,b,g])=>{const e=Math.exp(-Math.PI*b/sr);return{a:2*e*Math.cos(TAU*f/sr),b:-e*e,g:g*(1-e),x:0,y:0}});let mx=0;
+      for(let i=0;i<a.length;i++){const t=i/sr;let x=0;for(const v of V){v.p+=F*v.d*(1+.006*sin(TAU*v.w*t+v.f))/sr;if(v.p>1)v.p-=1;x+=v.p*2-1}x=x/7+N()*.03;let y=0;for(const z of Z){const o=x*z.g*2+z.a*z.x+z.b*z.y;z.y=z.x;z.x=o;y+=o}a[i]=y;if(ab(y)>mx)mx=ab(y)}for(let i=0;i<a.length;i++)a[i]*=.8/mx});
   const ir=C.createBuffer(2,sr*2|0,sr);for(let c=0;c<2;c++){const a=ir.getChannelData(c);let l=0;for(let i=0;i<a.length;i++){const t=i/sr;l+=(.55*Math.exp(-t*1.4)+.06)*(N()-l);a[i]=l*Math.exp(-t*3.1)*(t<.012?t/.012:1)}}
   const out=C.createGain(),con=C.createConvolver(),wet=C.createGain(),cm=C.createDynamicsCompressor();con.buffer=ir;wet.gain.value=.55;out.gain.value=MUZIK;cm.threshold.value=-20;cm.ratio.value=3;out.connect(cm);con.connect(wet).connect(out);cm.connect(C.destination);
-  const nb=buf(1,a=>{for(let i=0;i<a.length;i++)a[i]=N()});return MC={C,tel,dum,tek,zil,kos,out,con,nb};
+  const nb=buf(1,a=>{for(let i=0;i<a.length;i++)a[i]=N()});return MC={C,tel,dum,tek,zil,kos,dav,kon,ors,kor,out,con,nb};
 }
 const ezgi=t=>t.split('|').map(b=>b.trim().split(/\s+/).map(n=>{const[d,l]=n.split(':');return[d==='.'?null:+d,+l]}));
 const ses=(p,d)=>{const z=DIZI[p.z],i=d-1,n=z.length,o=Math.floor(i/n);return p.k+12+z[i-o*n]+12*o};
 function yeniParca(C,p,t){ // kendi kısığıyla gelir, geçişte tek başına kısılır
-  const M=calgilar(C),g=C.createGain(),y=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+(p.d>=2?.25:1.6));y.gain.value=p.d>=2?.16:.42;g.connect(M.out);g.connect(y).connect(M.con);
-  return{p,C,M,g,t,bar:0,n:p.o.reduce((a,b)=>a+b),A:ezgi(p.A),B:ezgi(p.B),ka:p.ka.split(' ').map(Number),kb:p.kb.split(' ').map(Number),tr:p.d<2?[0,0,2,-2][R()*4|0]:0};
+  const M=calgilar(C),g=C.createGain(),y=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(p.ag?p.ag>1?.72:.6:1,t+(p.ag>1?.2:p.ag?.8:1.6));y.gain.value=p.ag?.3:p.d>=2?.16:.42;g.connect(M.out);g.connect(y).connect(M.con);
+  return{p,C,M,g,t,bar:0,n:p.o.reduce((a,b)=>a+b),A:ezgi(p.A),B:ezgi(p.B),ka:p.ka.split(' ').map(Number),kb:p.kb.split(' ').map(Number),tr:p.d<2&&!p.ag?[0,0,2,-2][R()*4|0]:0};
 }
 function cal(m,b,t,v,r=1,pan=0){const{C}=m,s=C.createBufferSource(),e=C.createGain();s.buffer=b;s.playbackRate.value=r;e.gain.value=v;s.connect(e);if(pan&&C.createStereoPanner){const q=C.createStereoPanner();q.pan.value=pan;e.connect(q).connect(m.g)}else e.connect(m.g);s.start(t);return e}
 const saz=(m,n,t,v,pan)=>{let k=Math.round((n-40)/4)*4+40;k=cl(k,40,88);const T=m.M.tel[k];cal(m,T.b,t,v,hz(n)/T.f,pan)};
@@ -627,7 +634,39 @@ function ney(m,n,t,d,v){ // nefes, titreme ve alttan kayarak giriş
 }
 function boru(m,n,t,d,v){for(const q of[-7,7]){const{C}=m,o=C.createOscillator(),f=C.createBiquadFilter(),e=C.createGain();o.type='sawtooth';o.frequency.value=hz(n);o.detune.value=q;f.type='lowpass';f.Q.value=1.1;f.frequency.setValueAtTime(380,t);f.frequency.linearRampToValueAtTime(2300,t+.06);f.frequency.exponentialRampToValueAtTime(1100,t+Math.max(.12,d));
   e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v*.5,t+.03);e.gain.linearRampToValueAtTime(v*.34,t+Math.max(.06,d*.8));e.gain.linearRampToValueAtTime(.0001,t+d+.08);o.connect(f).connect(e).connect(m.g);o.start(t);o.stop(t+d+.12)}}
-function olcu(m){ // bir ölçüyü sıraya koyar; düzen: 2 giriş, A, A, B, A... her turda çalgı değişir
+function koro(m,n,t,d,v,pan){const e=cal(m,m.M.kor,t,.0001,hz(n)/hz(50),pan);e.gain.setValueAtTime(.0001,t);e.gain.linearRampToValueAtTime(v,t+Math.min(.22,d*.3));e.gain.setValueAtTime(v,t+d*.8);e.gain.linearRampToValueAtTime(.0001,t+d+.12)}
+const kontra=(m,n,t,v,pan=0)=>cal(m,m.M.kon,t,v,hz(n)/hz(40),pan);
+function yayli(m,n,t,d,v){for(const q of[-9,8]){const{o}=osc(m,'sawtooth',n,t,d,v,.05,.12,1500,q),l=m.C.createOscillator(),g=m.C.createGain();l.frequency.value=5.4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(14,t+Math.min(.5,d));l.connect(g).connect(o.detune);l.start(t);l.stop(t+d+.2)}}
+// düşman kalabalığı: katmanlar buna göre açılır
+const gerilim=p=>p.ag>2?1:p.ag<2?.3:cl(S.foes.reduce((a,f)=>a+(f.raid||f.dead||f.home?0:f.type===1||f.type>4?2:1),0)/34,.25,1);
+function olcuAgir(m,G=gerilim(m.p)){ // gece: sürekli bas yaylı, derin davul, boru, koro; ara vermeden döner
+  const{p,n}=m,e=p.e,t=m.t,bar=m.bar++,ag=p.ag,D=n*e,sv=ag>1,gir=1,form=['A','A','B','A','B','B'],u=bar-gir,tur=u<0?0:Math.floor(u/4)%form.length,isB=u>=0&&form[tur]==='B',i=((u%4)+4)%4,kr=u<0?0:(isB?m.kb:m.ka)[i],K=p.k+(kr>7?kr-12:kr),z=DIZI[p.z],has=k=>z.includes(((kr+k)%12+12)%12),
+    uc=has(3)&&!has(4)?3:has(4)?4:0,bes=has(7)?7:6,yk=has(1)?1:2,son=i===3&&u>=0;
+  // yer titreten dip ses
+  osc(m,'sine',K-12<28?K:K-12,t,D*.96,.035,.03,.12);osc(m,'sawtooth',K,t,D*.96,.026,.04,.15,420);
+  // davul: küme başları ağır, araları hafif; dördüncü ölçünün sonunda yuvarlanır
+  let a=0;p.o.forEach((q,j)=>{const T=t+a*e;cal(m,m.M.dav,T,(j?.12:.19)*(sv?1:.8),(j?1.12:.94)+R()*.03,j?.12:0);
+    if(sv){for(let k=1;k<q;k++)if(G>.45||k===q-1)cal(m,m.M.dav,T+k*e,.05+.04*G,1.45+(k%2)*.12);if(G>.6)cal(m,m.M.dum,T+(q-.5)*e,.05,1.1)}
+    else if(!j)cal(m,m.M.dav,T+e*.9,.12,.9);
+    for(let k=0;k<q;k++)if(sv||!(k%2))cal(m,m.M.zil,T+k*e,(sv?.05:.025)*(k?.6:1),.8);
+    if(sv&&j===p.o.length-1&&(ag>2||G>.5))cal(m,m.M.ors,T,ag>2?.085:.055,p.yer==='dev'?.72:.9);a+=q});
+  if(!(bar%2))cal(m,m.M.kos,t,sv?.09:.07,1);
+  if(son&&(sv||tur%2))for(let k=0;k<6;k++)cal(m,m.M.dav,t+D-(6-k)*e*.5,.05+k*.025*(sv?1:.7),1.25+k*.03);
+  // bas yaylı: durmadan döven kalıp, küme sonlarında yarım ses gerginlik
+  a=0;p.o.forEach((q,j)=>{for(let k=0;k<q;k++){if(!sv&&k%2)continue;const N=K+(j===p.o.length-1&&k===q-1&&q>1?yk:k===2&&G>.4?bes-12+12*(K<41):0),T=t+(a+k)*e,v=(k?.15:.25)*(sv?1:.75);kontra(m,N,T,v)}a+=q});
+  // borular: ağır güç akoru
+  if(u>=0&&(sv?!(i%2)||isB:i===0)){const d=(sv?p.o[0]+(p.o[1]||0)*.6:n*.7)*e;for(const[k,v]of[[0,.12],[bes,.09]])boru(m,K+k+(K<40?12:0),t,d,v*(sv?1:.7)*(.7+.3*G))}
+  // erkek korosu
+  if(u>=0&&(isB||ag!==2||G>.55)){const v=(ag>2?.1:sv?.075:.07)*(isB?1.15:.8),y=K+12<46?12:0;koro(m,K+y+(K+y<45?12:0),t,D,v,-.3);koro(m,K+y+bes,t+.02,D,v*.75,.3);if(uc&&isB)koro(m,K+12+y+uc,t+.03,D,v*.5,0)}
+  if(u<0){m.t+=D;return}
+  // ezgi: kalın yaylı ya da boru, sazla keskinleşir
+  let x=0;const lead=p.l[tur%p.l.length];for(const[d,q]of(isB?m.B:m.A)[i]){if(d!=null){const N=ses(p,d),T=t+x*e,w=q*e;
+    if(!sv)yayli(m,N,T,w*.95,.04);
+    else if(lead==='boru'||isB){boru(m,N,T,w*.88,.13);boru(m,N+12,T,w*.8,.04*G+.02);saz(m,N+12,T,.07,.2)}
+    else{yayli(m,N,T,w*.9,.034);saz(m,N+12,T,.13,.15);saz(m,N,T,.13,-.12);for(let k=1;k<q;k++)saz(m,N+12,T+k*e,.055,.15)}}x+=q}
+  m.t+=D;
+}
+function olcu(m){ if(m.p.ag)return olcuAgir(m); // bir ölçüyü sıraya koyar; düzen: 2 giriş, A, A, B, A... her turda çalgı değişir
   const{p,n}=m,e=p.e,t=m.t,bar=m.bar++,gir=2,form=['A','A','B','A','B','A'],u=bar-gir,tur=Math.floor(u/4),son=u>=form.length*4,L=p.d>=2?.75:1,isB=u>=0&&!son&&form[tur]==='B',i=((u%4)+4)%4,kr=(isB?m.kb:m.ka)[son?0:i],K=p.k+kr+m.tr,z=DIZI[p.z];
   const has=k=>z.includes(((kr+k)%12+12)%12),uc=has(3)&&!has(4)?3:has(4)?4:0,bas=K>50?K-12:K,sert=p.d>=2,D=n*e;
   // yaylı zemin
@@ -660,7 +699,7 @@ function music(dt){
   if(muz&&(muz.C!==ac||mute)){try{muz.g.gain.cancelScheduledValues(now);muz.g.gain.setTargetAtTime(0,now,.05)}catch{}muz=null}
   if(mute)return;const y=mode==='pause'?muz?muz.p.yer:'':sahne();if(MC)MC.out.gain.setTargetAtTime(mode==="pause"?MUZIK*.5:MUZIK,now,.4);
   if(muz){const eski=muz.p.yer;if(y&&y!==eski&&((agir[y]||0)!==(agir[eski]||0)||y==='aksam'||eski==='menu'||y==='gece'||eski==='gece')){ // savaş, akşam ve sabah beklemez
-      muz.g.gain.cancelScheduledValues(now);muz.g.gain.setTargetAtTime(0,now,agir[y]?.25:.7);const g=muz.g;setTimeout(()=>g.disconnect(),6000);muz=null;mAra=agir[y]?.35:1.6}
+      muz.g.gain.cancelScheduledValues(now);muz.g.gain.setTargetAtTime(0,now,agir[y]?.25:y==='gece'?.5:.7);const g=muz.g;setTimeout(()=>g.disconnect(),6000);muz=null;mAra=agir[y]?.2:y==='gece'?.4:1.6}
     else if(muz.bitti&&now>muz.t+1){const g=muz.g;setTimeout(()=>g.disconnect(),6000);muz=null;mAra=3+R()*5}
     else{if(muz.t<now-.2)muz.t=now+.1;while(muz&&!muz.bitti&&muz.t<now+.7)olcu(muz)}return}
   if((mAra-=dt)>0||!y)return;
@@ -670,6 +709,7 @@ function music(dt){
 /* ---------- dil: oyunun içi Türkçe kalır, ekrana çıkan her yazı seçilen dile çevrilir; iki oyuncu ayrı dilde oynayabilir ---------- */
 const sy=(n,a,b,c)=>{n=ab(n)%100;const k=n%10;return n>4&&n<21||k>4||!k?c:k===1?a:b}; // Rusça sayı çekimi
 const RU={
+'Yukarı ok: geri al':'Вверх: отменить','Geri al':'Отменить','ulu ağaca çık, in; ağaç işaretini geri al':'влезть на древо, слезть; снять метку с дерева',
 'Sıçrayanlar geliyor':'Идут прыгуны','Surun üstünden atlar, içeride uzun dilleriyle vururlar. Havadayken de vurulurlar.':'Перепрыгивают стену и бьют изнутри длинным языком. В прыжке их тоже можно подстрелить.',
 'Sakız gölge geliyor':'Идёт тягучая тень','Sakız gölgeler geliyor':'Идут тягучие тени','Yarın kanlı ay. Surun dışından kollarını uzatıp bir askeri çeker. Çekerken öldürürsen asker kurtulur.':'Завтра кровавая луна. Тень тянет руки через стену и утаскивает воина наружу. Убей её, пока тянет, и воин спасётся.',
 'Bırak lan, yapıştı!':'Пусти, сука, прилипло!','Anaa, sakız gibi bu!':'Мать моя, да это жвачка!','Kral, beni çekiyorlar!':'Король, меня тащат!','Götümden tuttu lan!':'За жопу схватил, гад!','Tutun beni, gidiyorum!':'Держите меня, улетаю!','Ben gönüllü değildim!':'Я добровольцем не записывался!','Yapış yapış oldum lan!':'Весь липкий теперь, блядь!','Bir daha sur dibinde durmam!':'Больше у стены не стою!','Üstümden çıkmıyor bu!':'Да оно не отдирается!',
@@ -1391,8 +1431,12 @@ function dawn(){
   const yf=yaylaFolk();say(S.day+'. gün',yf?S.spots.some(s=>s.kind==='tower'&&s.lvl===4)?'Kamplardan '+yf+' köylü perinin evine yürüyor.':'Yayladan '+yf+' köylü ocağa yürüyor.':'');save();
 }
 const hidden=(P=me())=>P.tree&&P.climb>.35;
+// kesilecek ağacın işareti yukarı okla geri alınır, altın geri gelir
+const isaretli=s=>!!s&&s.kind==='tree'&&!s.lvl&&(s.order||s.paid>0);
+function geriAl(P,s){if(!isaretli(s)||ab(s.x-P.x)>90)return;s.order=0;s.prog=0;s.paid=0;s.full=0;P.coins++;coinFx(P,{x:s.x,y:-24,coin:1,l:.35,m:.35,to:P.x});burst(s.x,-20,6,'#d8b98a');snd('get')}
 function climb(){
   const P=me();if(mode!=='play')return;
+  if(!P.tree&&isaretli(near)){if(role==='guest'){NET.geri=[(NET.geri?.[0]||0)+1,near.id];sendMe(1)}else geriAl(P,near);return}
   if(P.tree){if(P.climb>=1){P.down=1;snd('tool')}return}
   const t=S.spots.find(s=>s.kind==='big'&&ab(s.x-P.x)<52);
   if(!t||!t.lvl){snd('no');return}
@@ -1697,7 +1741,7 @@ function netTick(dt){
   while(NET.out.length&&NET.tok>=1){NET.tok--;room.emit('w',NET.out.shift()).catch(e=>{if(e&&e.code==='not_permitted')netFail('Bu sayfada oyun açma iznin yok.')})}
 }
 function attach(peer){
-  NET.peer=peer;NET.gone=0;NET.in=null;NET.pc=-1;NET.rs=0;S.p2=Object.assign(rider2(),S.p2,{on:1,tree:0,climb:0,down:0,x:S.p.tree?-60:cl(S.p.x-60,-eg(-1),eg(1)),v:0,inv:1.5});S.p2.nx=S.p2.x;S.p2.tp=(S.p2.tp||0)+1;
+  NET.peer=peer;NET.gone=0;NET.in=null;NET.pc=-1;NET.gc=null;NET.rs=0;S.p2=Object.assign(rider2(),S.p2,{on:1,tree:0,climb:0,down:0,x:S.p.tree?-60:cl(S.p.x-60,-eg(-1),eg(1)),v:0,inv:1.5});S.p2.nx=S.p2.x;S.p2.tp=(S.p2.tp||0)+1;
   Object.assign(K2,{l:0,r:0,g:0,p:0,lock:1});keyframe();shout();say('Arkadaşın katıldı','Ocak artık ikinizin. Altın atarak paylaşabilirsiniz.','p');snd('horn');coUi();
 }
 function detach(){if(S.p2)S.p2.on=0;NET.peer='';NET.gone=0;NET.out=[];NET.ops=[];K2.p=0;near2=null;shout();if(role==='host')say('Arkadaşın ayrıldı','Kesesi saklandı, dönerse kaldığı yerden sürer.');coUi()}
@@ -1721,6 +1765,7 @@ function peersChanged(L){
     const g=L.filter(p=>!p.sameTab&&coOf(p).r==='g'&&coOf(p).h===NET.mine),on=g.find(p=>p.peer===NET.peer);
     if(on){NET.gone=0;const a=coOf(on);NET.in=a;
       if(a.c!==NET.pc){if(NET.pc!==-1){K2.lock=0;NET.tap=.14}NET.pc=a.c}
+      {const u=Array.isArray(a.u)?a.u:[0,0];if(u[0]!==NET.gc){if(NET.gc!=null&&live()&&S.p2)geriAl(S.p2,spot(u[1]));NET.gc=u[0]}}
       if(a.rs!==NET.rs&&live()){const first=!NET.rs&&!a.rs;NET.rs=a.rs;if(!first)keyframe()}
     }else if(NET.peer){if(g[0]){detach();attach(g[0].peer)}else if(!(NET.gone>0)){NET.gone=5;NET.in=null}}
     else if(g[0]&&mode!=='menu'&&S.p)attach(g[0].peer);
@@ -1730,7 +1775,7 @@ function peersChanged(L){
 }
 /* ortak tarafı */
 function joinHost(p){
-  role='guest';ME='p2';Object.assign(NET,{host:p.peer,k:-1,exp:0,buf:new Map(),gap:0,T:null,W:null,z:0,last:performance.now(),tp:-1,press:0,ask:0,sent:'',st:0,wait:12,lostT:0,full:0});
+  role='guest';ME='p2';Object.assign(NET,{host:p.peer,k:-1,exp:0,buf:new Map(),gap:0,T:null,W:null,z:0,last:performance.now(),tp:-1,press:0,geri:0,ask:0,sent:'',st:0,wait:12,lostT:0,full:0});
   sendMe(1);coUi();
 }
 function leave(why){
@@ -1739,7 +1784,7 @@ function leave(why){
 }
 function sendMe(now){
   if(!room||role!=='guest')return;const P=NET.W&&S.p2,a=P?[Math.round(P.x),P.v|0,P.dir,r2(P.st),P.tired?1:0,P.tree||0,r2(P.climb||0),(P.ox??DX)|0,P.walk|0,P.down?1:0]:0;
-  const co={r:'g',h:NET.host,a,p:mode==='play'&&K.p?1:0,c:NET.press,rs:NET.ask,t:NET.tp},j=JSON.stringify(co);if(j===NET.sent&&!now)return;NET.sent=j;room.presence({co}).catch(()=>{});
+  const co={r:'g',h:NET.host,a,p:mode==='play'&&K.p?1:0,c:NET.press,rs:NET.ask,t:NET.tp,u:NET.geri||0},j=JSON.stringify(co);if(j===NET.sent&&!now)return;NET.sent=j;room.presence({co}).catch(()=>{});
 }
 const byId=(W,k,id)=>W.maps[k].get(id);
 function freshWorld(){return{v:1,id:1,day:1,tod:0,p:rider2(),p2:rider2(),fire:{lvl:1,hp:100},shelf:{bow:0,ham:0,sic:0},units:[],foes:[],coins:[],arrows:[],beasts:[],spots:[],q:[],raid:{l:0,r:0},cave:{l:1,r:1},cn:{l:1,r:1},fell:{l:0,r:0},st:{rec:1,kill:0},won:0,end:0,dg:0}}
@@ -3510,7 +3555,7 @@ function overlay(ox,dk){
   const P=me();
   for(const Q of PS())if(Q!==P&&!Q.tree){const x=ox+Q.x*sc;if(x>-20&&x<W+20)tag('Arkadaşın',x,GY-108*sc,14)}
   if(near&&mode==='play'){const X=ox+near.x*sc,c=cost(near),t=label(near),n=c||0,big=c>100,per=big?25:c>40?18:c>16?14:8,gp=big?14.8:c>40?20.5:c>16?24:28,q=big?.88:c>40?1.18:c>16?1.36:1.55,Y=Math.max(150,GY-122*sc-Math.max(0,Math.ceil(n/per)-1)*gp),yw=(Math.min(per,n)-1)*gp/2+9*q+4,Z=cl(X,Math.min(yw,W/2),Math.max(W-yw,W/2));
-    if(t)tag(t,X,Y);
+    if(t)tag(t,X,Y);if(!touch&&isaretli(near))tag('Yukarı ok: geri al',X,Y+32,15);
     if(c){for(let i=0;i<n;i++){const r=i/per|0,cn=Math.min(per,n-r*per),x=Z+(i%per-(cn-1)/2)*gp,y=Y+20+8.5*q+r*gp;disc(g,x,y,8.5*q,'#2b1a2ae0');if(i<near.paid){disc(g,x,y,7.5*q,'#a8641c');disc(g,x,y-.8*q,6.6*q,'#f0b444');if(q>1){disc(g,x,y-.8*q,4.7*q,'#d9952c');disc(g,x-.3*q,y-1.1*q,4.2*q,'#f6c65a')}}else{g.beginPath();g.arc(x,y,6.6*q,0,TAU);g.lineWidth=1.8*q;g.strokeStyle='#f0b444';g.stroke()}}}}
   if(P.tree&&mode==='play'&&P.climb>=1){
     const X=ox+P.x*sc,Y=GY+(port?30:36);
@@ -3549,7 +3594,7 @@ function overlay(ox,dk){
 let hudKey='',goalT=0;
 function hud(dt){
   const k=me().coins+'|'+S.day+'|'+(S.fire.hp|0);if(k!==hudKey){hudKey=k;$('gold').textContent=me().coins;$('day').textContent=S.day;$('fire').firstElementChild.style.width=100*S.fire.hp/FIREHP[S.fire.lvl]+'%'}
-  if(touch){const P=me(),b=$('bt');b.hidden=!(P.tree||near&&near.kind==='big'&&near.lvl);b.textContent=P.tree?'İn':'Tırman';$('bg').hidden=!!P.tree;$('bp').hidden=!!P.tree}
+  if(touch){const P=me(),b=$('bt');const ge=!P.tree&&isaretli(near);b.hidden=!(P.tree||ge||near&&near.kind==='big'&&near.lvl);yz(b,P.tree?'İn':ge?'Geri al':'Tırman');$('bg').hidden=!!P.tree;$('bp').hidden=!!P.tree}
   goalT-=dt;if(goalT<=0){goalT=.4;const t=goal();yz($('gt'),t);{const f=S.boss===2&&S.foes.find(f=>f.type===3),q=$('boss');q.hidden=!f;if(f)q.querySelector('i').style.width=100*Math.max(0,f.hp)/f.max+'%'}const o=S.dome===2,b=$('dome');b.hidden=!o;if(o){const h=Math.max(0,Math.ceil(S.dhp));b.classList.toggle('low',h<DOMEHP*.35);b.querySelector('i').style.width=100*h/DOMEHP+'%';$('dn').textContent=h+' / '+DOMEHP}}
 }
 
