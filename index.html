@@ -379,7 +379,7 @@ const beast=(s,d,deer)=>({id:s.id++,deer:deer?1:0,x:d*((([a,b])=>deer?mix(a,b,.4
 const spot=id=>S.spots.find(s=>s.id===id);
 const DEVP=250,DEVN=10,DHP=170,dev=()=>S.units.find(u=>u.job==='d'),devOk=()=>S.fire.lvl>5&&mercs().length>=DEVN&&!dev(); // dev asker: on asker tek bedende
 const mercs=()=>S.units.filter(u=>u.job==='m'),leader=()=>S.units.find(u=>u.lead);
-const realm=()=>S.realm||1,theme=()=>(realm()-1)%3,chp=()=>CAVEHP*(1+.35*(realm()-1))*portal();
+const realm=()=>S.realm||1,theme=()=>(realm()-1)%3,chp=()=>CAVEHP*(1+.35*(realm()-1))*1.05**(razed(-1)+razed(1)); // yıkılan her kovuk kalan kovukları %5 güçlendirir
 const RN=['Bozkır','Kızıl Yayla','Karlı Geçit'],rname=n=>n+'. diyar: '+RN[(n-1)%3];
 // bir yanda art arda kovuklar olabilir; S.cave hep en yakındaki ayakta kovuğun gücüdür
 const KALE=[10,20,35,90,160]; // ana kalenin yükseltme ücretleri
@@ -812,7 +812,7 @@ const AD={Tuğrul:'Тугрул',Alper:'Алпер',Börü:'Бёрю',Kutlu:'К�
   [/^Haritanın (batı|doğu) ucunda bekliyor\. Bir altınla yeniden katılır\.$/,(m,y)=>'Ждёт на '+(y==='batı'?'западном':'восточном')+' краю карты. Вернётся за одну монету.'],[/^(Batı|Doğu)daki askerler (en yakın sura|ocağa) koşuyor\.$/,(m,y,h)=>'Воины на '+(y==='Batı'?'западе':'востоке')+' бегут '+(h==='ocağa'?'к очагу':'к ближайшей стене')+'.'],
   [/^(\d+)\. diyar kurtuldu\.$/,(m,n)=>'Край '+n+' спасён.'],[/^Gölgeler burada daha güçlü\.(?: (Ak geyik|Boz ayı) kendi diyarında kaldı, atına bindin\.)?$/,(m,a)=>'Тени здесь сильнее.'+(a?' '+ç(a)+' остался в родном краю, ты снова на коне.':'')],
   [/^Ocağın sağında bekliyor, (\d+) altına gizemli bir yumurta satıyor\.$/,(m,n)=>'Ждёт справа от очага, продаёт загадочное яйцо за '+n+' золота.'],[/^Kamplardan (\d+) köylü perinin evine yürüyor\.$/,(m,n)=>'Из лагерей к дому феи '+sy(n,'идёт','идут','идут')+' '+n+' '+sy(n,'человек','человека','человек')+'.'],[/^Yayladan (\d+) köylü ocağa yürüyor\.$/,(m,n)=>'С пастбищ к очагу '+sy(n,'идёт','идут','идут')+' '+n+' '+sy(n,'человек','человека','человек')+'.'],
-  [/^Akıncılar eve dönüyor\. Kalan (\d+) kovuk ve gölgeler %1,7 güçlendi\. Sıradaki için sancağı yeniden dik\.$/,(m,n)=>'Отряд идёт домой. Осталось логов: '+n+', они и тени окрепли на 1,7 %. Для следующего подними знамя снова.'],[/^Bu yan temizlendi\. Kalan (\d+) kovuk ve gölgeler %1,7 güçlendi\.$/,(m,n)=>'Эта сторона чиста. Осталось логов: '+n+', они и тени окрепли на 1,7 %.'],
+  [/^Akıncılar eve dönüyor\. Kalan (\d+) kovuk %5, gölgeler %1,7 güçlendi\. Sıradaki için sancağı yeniden dik\.$/,(m,n)=>'Отряд идёт домой. Осталось логов: '+n+', они окрепли на 5 %, тени — на 1,7 %. Для следующего подними знамя снова.'],[/^Bu yan temizlendi\. Kalan (\d+) kovuk %5, gölgeler %1,7 güçlendi\.$/,(m,n)=>'Эта сторона чиста. Осталось логов: '+n+', они окрепли на 5 %, тени — на 1,7 %.'],
   [/^Kanlı gece: son gölge dağılmadan sabah olmaz\. Kalan gölge: (\d+)\.$/,(m,n)=>'Кровавая ночь: утро не наступит, пока жива хоть одна тень. Осталось: '+n+'.'],[/^Kışlada on asker var\. Tüccara (\d+) altın verip hepsini tek dev askere dönüştürebilirsin\.$/,(m,n)=>'В казарме десять воинов. Заплати торговцу '+n+' золота, и он сольёт их в одного великана.'],
   [/^Yumurta terkinde\. Toplu bir kulenin dibinde (\d+) altınla kuleyi ejder yuvasına çevir\.$/,(m,n)=>'Яйцо в седле. У башни с пушкой заплати '+n+' золота — и она станет гнездом дракона.'],[/^Göl perisi atında\. Toplu bir kulenin dibinde (\d+) altınla kuleyi ona ev yap\.$/,(m,n)=>'Озёрная фея в седле. У башни с пушкой заплати '+n+' золота — и она станет ей домом.'],
   [/^Ocağın başında (\d+) altın harca\. Okçular avlandıkça altın biriktirir, yanlarından geçip al\.$/,(m,n)=>'Потрать '+n+' золота у очага. Лучники на охоте копят золото: проезжай мимо и забирай.'],[/^Göçer obalarından adam topla, ocağı 3\. seviyeye çıkar \((\d+) altın\)\.$/,(m,n)=>'Набирай людей в кочевьях, подними очаг до 3-го уровня ('+n+' золота).'],[/^Bir obanın çevresi açıldı\. (\d+) altınla orada yayla kur\.$/,(m,n)=>'Вокруг одного кочевья стало просторно. Разбей там пастбище за '+n+' золота.'],[/^(\d+) altınla kaleyi büyüt: paralı asker tüccarı gelir\.$/,(m,n)=>'Расширь крепость за '+n+' золота: придёт торговец наёмниками.'],[/^2\. seviye bir kuleye (\d+) altınla top yerleştir\.$/,(m,n)=>'Поставь пушку на башню 2-го уровня за '+n+' золота.'],[/^Bir tarlaya (\d+) altınla su değirmeni kur: orada iki orakçı daha çalışır\.$/,(m,n)=>'Построй у поля водяную мельницу за '+n+' золота: там смогут работать ещё два жнеца.'],[/^Demir bir suru (\d+) altınla rünlü sura çevir: .+$/,(m,n)=>'Преврати железную стену в рунную за '+n+' золота: подкопщики под ней не пройдут, а в теней рядом бьёт молния.'],[/^(\d+) altınla kalenin ortasına şaman kulesi yükselt\.$/,(m,n)=>'Возведи посреди крепости башню шамана за '+n+' золота.'],
@@ -1462,7 +1462,7 @@ function hurtFoe(f,n,dip,own=1){if(under(f)&&!dip)return;if(own)f.vur=1;f.hp-=n;
 function foe(side,type,raid=0){const h=(1+S.day*.02)*(1+.08*(realm()-1))*portal(); // can artışı: günde %2, diyarda %8, yıkılan kovukta %1,7
   if(type===3){const hp=840*(1+.4*(realm()-1));S.foes.push({id:S.id++,side,type,raid:0,x:side*(cpos(side)-10),y:0,hp,max:hp,cd:1,ph:0,hit:0});snd('roar');say('Son dalga','Dev Gölge '+(side<0?'batıdan':'doğudan')+' geliyor!');return}
   S.foes.push({id:S.id++,side,type,raid,x:side*(cpos(side)-10),y:0,hp:[3,17,4,0,7,30,0,28,9][type]*(type===7?Math.min(h,2.2):h),cd:.5,ph:R()*9,hit:0})}
-const portal=()=>1.017**(razed(-1)+razed(1)); // yıkılan her kovuk gelenlerin sayısını, canını ve kalan kovukları %1,7 artırır
+const portal=()=>1.017**(razed(-1)+razed(1)); // yıkılan her kovuk gelenlerin sayısını ve canını %1,7 artırır
 const redLeft=()=>S.q.length+S.foes.filter(f=>!f.raid&&!f.dead&&f.type!==3).length; // Dev Gölge ayrı sayılır
 function nightfall(){
   S.hold=0;
@@ -1773,12 +1773,12 @@ function step(dt){
 function caveDown(d){
   const k=sk(d),x=d*cpos(d);burst(x,-40,60,'#bff7e0');for(const f of S.foes)if(f.side===d)f.dead=1;snd('build');
   S.fell[k]=Math.min(cn(d),(S.fell[k]||0)+1);
-  const e=sk(-d);if(S.cave[e]>0)S.cave[e]*=1.017;
+  const e=sk(-d);if(S.cave[e]>0)S.cave[e]*=1.05;
   S.raid[k]=0;S.rday=S.day+1;S.sent=0;for(const u of S.units){if(u.rd)u.rd=2;u.rm=0} // her kovuktan sonra eve dönülür
-  if(S.fell[k]<cn(d)){S.cave[k]=1;S.cave[k]=chp();return say('Kovuk yıkıldı','Akıncılar eve dönüyor. Kalan '+left()+' kovuk ve gölgeler %1,7 güçlendi. Sıradaki için sancağı yeniden dik.')}
+  if(S.fell[k]<cn(d)){S.cave[k]=1;S.cave[k]=chp();return say('Kovuk yıkıldı','Akıncılar eve dönüyor. Kalan '+left()+' kovuk %5, gölgeler %1,7 güçlendi. Sıradaki için sancağı yeniden dik.')}
   S.cave[k]=0;
   if(S.cave.l<=0&&S.cave.r<=0){if(!S.boss){S.boss=1;S.bside=d;say('Bütün kovuklar yıkıldı','Ama derinde bir şey uyandı. Bu gece Dev Gölge geliyor.');snd('roar')}}
-  else say('Kovuk yıkıldı','Bu yan temizlendi. Kalan '+left()+' kovuk ve gölgeler %1,7 güçlendi.')}
+  else say('Kovuk yıkıldı','Bu yan temizlendi. Kalan '+left()+' kovuk %5, gölgeler %1,7 güçlendi.')}
 
 /* ---------- birlikte oyna ----------
    Dünya ev sahibinde döner. Ortak yalnız tuşlarını ve atının yerini yollar (presence), ev sahibi değişenleri
