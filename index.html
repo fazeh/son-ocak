@@ -397,7 +397,7 @@ const beast=(s,d,deer)=>({id:s.id++,deer:deer?1:0,x:d*((([a,b])=>deer?mix(a,b,.4
 const spot=id=>S.spots.find(s=>s.id===id);
 const DEVP=250,DEVN=10,DHP=170,dev=()=>S.units.find(u=>u.job==='d'),devOk=()=>S.fire.lvl>5&&mercs().length>=DEVN&&!dev(); // dev asker: on asker tek bedende
 const mercs=()=>S.units.filter(u=>u.job==='m'),leader=()=>S.units.find(u=>u.lead);
-const realm=()=>S.realm||1,theme=()=>(realm()-1)%3,chp=()=>CAVEHP*(1+.35*(realm()-1))*1.05**(razed(-1)+razed(1)); // yıkılan her kovuk kalan kovukları %5 güçlendirir
+const realm=()=>S.realm||1,theme=()=>(realm()-1)%3,chp=()=>CAVEHP*(1+.35*(realm()-1))*1.15**(razed(-1)+razed(1)); // yıkılan her kovuk kalan kovukları %15 güçlendirir
 const RN=['Bozkır','Kızıl Yayla','Karlı Geçit'],rname=n=>n+'. diyar: '+RN[(n-1)%3];
 // bir yanda art arda kovuklar olabilir; S.cave hep en yakındaki ayakta kovuğun gücüdür
 const KALE=[10,20,35,90,160]; // ana kalenin yükseltme ücretleri
@@ -1817,7 +1817,7 @@ function step(dt){
 function caveDown(d){
   const k=sk(d),x=d*cpos(d);burst(x,-40,60,'#bff7e0');for(const f of S.foes)if(f.side===d)f.dead=1;snd('boru');
   S.fell[k]=Math.min(cn(d),(S.fell[k]||0)+1);
-  const e=sk(-d);if(S.cave[e]>0)S.cave[e]*=1.05;
+  const e=sk(-d);if(S.cave[e]>0)S.cave[e]*=1.15;
   S.raid[k]=0;S.rday=S.day+1;S.sent=0;for(const u of S.units){if(u.rd)u.rd=2;u.rm=0} // her kovuktan sonra eve dönülür
   if(S.fell[k]<cn(d)){S.cave[k]=1;S.cave[k]=chp();return} // bildirim yok, uzun boru haber verir
   S.cave[k]=0;
