@@ -223,6 +223,9 @@ function five(s){
 const MOUNT={at:{v:140,g:265,st:6,ad:'At',al:'Atına geri bin',yaz:'Dengeli ve sadık.'},
   geyik:{v:165,g:325,st:11,ad:'Ak geyik',al:'Ak geyiğe bin',yaz:'Daha hızlı, geç yorulur, gölgeler onu zor fark eder.'},
   ayi:{v:125,g:215,st:6,ad:'Boz ayı',al:'Boz ayıya bin',yaz:'Ağır koşar ama yaklaşan gölgeye pençe atar.'}},SWAP=8;
+// arkadaş ayrılıp bir dakika dönmezse bindiği geyik ya da ayı yuvasına döner, yoksa diyarda binek kalmazdı
+function binekDon(dt){const P=S.p2;if(!P||P.on||!P.mount||P.mount==='at'){if(P)P.yok=0;return}P.yok=(P.yok||0)+dt;if(P.yok<60)return;
+  const q=S.spots.find(q=>q.kind==='den'&&q.m==='at');if(q)q.m=P.mount;P.mount='at';P.st=1;P.tired=0;P.yok=0}
 const mnt=P=>MOUNT[P.mount]||MOUNT.at;
 // geyik yalnız güz diyarında, ayı yalnız kış diyarında yaşar; bozkırda yuva yoktur
 const yaban=s=>['','geyik','ayi'][((s.realm||1)-1)%3];
@@ -230,16 +233,19 @@ function dens(s){
   const Y=yaban(s);for(const P of[s.p,s.p2])if(P&&P.mount&&P.mount!=='at'&&P.mount!==Y){P.mount='at';P.st=1;P.tired=0;for(const q of s.spots)if(q.kind==='den'&&q.m==='at'){q.m=Y;break}}
   if(!Y){s.spots=s.spots.filter(q=>q.kind!=='den');return}
   for(const q of s.spots)if(q.kind==='den'&&q.m!=='at')q.m=Y;
-  if(s.spots.some(q=>q.kind==='den'))return;
+  const D=s.spots.filter(q=>q.kind==='den').sort((a,b)=>ab(a.x)-ab(b.x));
+  if(D.length){ // her diyarda o türden tek binek: ya yuvada ya bir binicinin altında. Eski kayıttaki ikinci yuva kalkar
+    const B=[s.p,s.p2].filter(P=>P&&P.mount===Y);if(B[1]){B[1].mount='at';B[1].st=1;B[1].tired=0}
+    const k=B.length&&D.find(q=>q.m==='at')||D[0];k.m=B.length?'at':Y;s.spots=s.spots.filter(q=>q.kind!=='den'||q===k);return}
   const near={lake:135,big:140,chest:0,mine:155,wall:72,tower:62,yayla:112,raid:40};
-  [-1,1].forEach(d=>{
+  (R()<.5?[-1,1]:[1,-1]).some(d=>{
     const n=s.cn[sk(d)],Z=[],H=[CAMP];for(let i=1;i<n;i++){const c=cx(i);H.push(c-GAP/2);Z.push([c-GAP+130,c-GAP/2-130],[c-GAP/2+130,c-180])}
     if(R()<.5)Z.reverse();Z.push([1680,2035]);
     for(const f of[1,.75,.5])for(const[a,b]of Z)for(let t=0;t<120;t++){const x=a+R()*(b-a);
       if(H.some(h=>ab(h-x)<125*f)||s.spots.some(q=>sg(q.x)===d&&ab(ab(q.x)-x)<(near[q.kind]||0)*f))continue;
       s.spots=s.spots.filter(q=>!(q.kind==='tree'&&sg(q.x)===d&&ab(ab(q.x)-x)<56));
       for(const q of s.spots)if(q.kind==='chest'&&sg(q.x)===d&&ab(ab(q.x)-x)<84)q.x=d*(ab(q.x)>x?x+86:x-86); // sandık yuvanın kenarına çekilir
-      s.spots.push({id:s.id++,kind:'den',x:d*x,m:Y,lvl:0,paid:0,order:0,prog:0,hp:0});return}
+      s.spots.push({id:s.id++,kind:'den',x:d*x,m:Y,lvl:0,paid:0,order:0,prog:0,hp:0});return 1}
   });
 }
 // iki yanda ilk iki sur hep aynı uzaklıkta, sonrakiler rastgele; kule ve tarlalar surlarla taşınır
@@ -287,6 +293,29 @@ function lake(s){
   }
   if(!s.spots.some(q=>q.kind==='peri'))s.spots.push({id:s.id++,kind:'peri',x:s.spots.find(q=>q.kind==='lake').x,lvl:0,paid:0,order:0,prog:0,hp:0});
 }
+// bereket sunağı: yalnız ikinci diyarda, kovuğu az olan yanda son kovuğun da ötesinde. Harita o yanda uzar (S.sun: yönü)
+const SUNX=560,SUNE=950,SUNP=6,SUNK=4,BRKT=.5; // uzaklık, haritanın yeni kenarı, köylü başına altın, gereken köylü, tarlaya ek verim
+function sunakKur(s){
+  if(s.realm!==2){s.spots=s.spots.filter(q=>q.kind!=='sunak');s.sun=0;return}
+  if(s.spots.some(q=>q.kind==='sunak'))return;
+  const d=s.cn.l<s.cn.r?-1:1,c=cx(s.cn[sk(d)]-1),x=c+SUNX,put=(kind,x,e)=>s.spots.push({id:s.id++,kind,x,lvl:0,paid:0,order:0,prog:0,hp:0,...e});s.sun=d;
+  put('sunak',d*x,{n:0,cag:0});for(let a=c+190;a<c+SUNE-150;a+=56)if(ab(a-x)>205)put('tree',d*(a+hash(a*d)*12),{k:hash(a*d+3)<.55?0:hash(a+5)<.5?1:2});
+}
+const sunak=()=>S.sun?S.spots.find(s=>s.kind==='sunak'):null,bereket=()=>sunak()?.lvl?1:0,sunYer=(s,i)=>s.x+[-58,58,-92,92][i-1],
+  duada=u=>{if(!S.sun||u.job!=='v'||u.mv)return 0;const s=sunak();if(!s||ab(u.x-s.x)>98)return 0;for(let i=1;i<=SUNK;i++)if(ab(u.x-sunYer(s,i))<5)return sg(s.x-u.x);return 0},
+  bosKoylu=s=>S.units.reduce((a,u)=>a+(u.job==='v'?1:0),0)-(s.cag||0);
+// çağrılan köylü: karanlığa kalmayacaksa hemen, yoksa sabah yola çıkar; varınca diz çöküp duada kalır
+function kul(u,dt){
+  const s=sunak();if(!s){u.sun=u.yol=u.var=0;return}const x=sunYer(s,u.sun),d=ab(x-u.x);
+  if(d<3){u.dir=sg(s.x-u.x);if(!u.var){u.var=1;const n=S.units.filter(o=>o.var&&o.sun).length;s.n=n;burst(u.x,-30,16,'#f6d67a');
+    if(n>=SUNK&&!s.lvl){s.lvl=1;say('Bereket sunağı uyandı','Taştaki orak parlıyor. Tarlalar artık daha çok altın verir.');snd('build');snd('dome');snd('peri');burst(s.x,-138,90,'#f6d67a');burst(s.x,-60,50,'#8fe3c8')}
+    else{say('Bereket sunağı',n+' / '+SUNK+' köylü duada.');snd('peri',u.x)}
+    if(R()<.7)talk(u,SUNL.var,'koylu',3.2,84)}return}
+  if(!u.yol){const a=ab(u.x),b=ab(x),t=(Math.max(0,CAVE+100-a)/66+(b-Math.max(a,CAVE+100))/115)/DAY;if(isNight()||S.tod+t>NIGHT)return loiter(u,hub,vR,dt);u.yol=1;talk(u,SUNL.yol,'koylu',3.2,84)}
+  go(u,x,pace(u.x),dt);
+}
+const SUNL={yol:['Duaya gidiyorum. Yol uzun, dizler eski.','Bereket Ana çağırmış. Ben de aç kaldım zaten.','Altı altına diz çökülür mü? Çökülür.','Ormanın dibine tek başıma. Ne güzel fikir kralım.'],
+  var:['Bereket Ana, bu sefer de tarlaya bak, bana değil.','Diz çöktüm. Bir daha kalkamam zaten.','Ana, ekmek ver. Yanında peynir de olur.','Taş soğuk, niyet sıcak.']};
 // ulu ağaç kamptan uzakta, rastgele bir yere dikilir
 function plant(s){
   const b=s.spots.find(q=>q.kind==='big');if(s.far||!b||s.p.tree)return;s.far=1;
@@ -323,7 +352,7 @@ function grow(s){
     for(const d of[-1,1])for(let i=0;i<8;i++){const x=d*(1668+i*56+hash(i+d*3)*14);if(ab(ab(x)-1960)<26||s.spots.some(q=>q.kind==='big'&&ab(q.x-x)<90))continue;put(x,hash(i+d*9)<.55?0:2)}
   }
   if(old&&(s.boss||0)<2){s.boss=0;s.won=0;five(s)}
-  scatter(s);stretch(s);plant(s);yaylas(s);dens(s);deepWalls(s);lake(s);mystic(s); // süren oyun da beş kovuğa çıkar
+  scatter(s);stretch(s);plant(s);yaylas(s);dens(s);deepWalls(s);lake(s);mystic(s);sunakKur(s); // süren oyun da beş kovuğa çıkar
   return s;
 }
 function growBase(s){
@@ -355,7 +384,7 @@ const RN=['Bozkır','Kızıl Yayla','Karlı Geçit'],rname=n=>n+'. diyar: '+RN[(
 // bir yanda art arda kovuklar olabilir; S.cave hep en yakındaki ayakta kovuğun gücüdür
 const KALE=[10,20,35,90,160]; // ana kalenin yükseltme ücretleri
 const cx=i=>CAVE+i*GAP,cn=d=>S.cn?.[sk(d)]||1,razed=d=>S.cave[sk(d)]<=0?cn(d):S.fell?.[sk(d)]||0,cpos=d=>cx(Math.min(razed(d),cn(d)-1)),
-  eg=d=>cx(cn(d)-1)+130,EG=()=>Math.max(eg(-1),eg(1)),left=()=>cn(-1)+cn(1)-razed(-1)-razed(1),freed=x=>(ab(x)-CAVE)/GAP<razed(sg(x)),
+  eg=d=>cx(cn(d)-1)+(S.sun===d?SUNE:130),EG=()=>Math.max(eg(-1),eg(1)),left=()=>cn(-1)+cn(1)-razed(-1)-razed(1),freed=x=>(ab(x)-CAVE)/GAP<razed(sg(x)),
   camps=d=>[CAMP,...Array.from({length:cn(d)-1},(_,i)=>cx(i+1)-GAP/2)],far0=d=>(1.9+.2*cl((S.day+8*(realm()-1)-12)/10,0,1))*(cpos(d)-1050)/1150;
 const isNight=()=>S.tod>NIGHT&&S.tod<DAWN;
 const redMoon=()=>S.day%5===0,rest=()=>S.day>5&&S.day%5===1&&S.boss!==1&&S.boss!==2; // rest: kanlı ayın ertesi gecesi dalga gelmez (Dev Gölge gecesi hariç)
@@ -382,6 +411,7 @@ function cost(s){
     case'lake':{const q=peri();return q&&!q.lvl?GOL:0}
     case'peri':case'egg':return s.lvl===2?1:0;
     case'gizem':return s.lvl===1?YUMURTA:0;
+    case'sunak':return !s.lvl&&(s.cag||0)<SUNK&&bosKoylu(s)>0?SUNP:0;
     case'tower':if(s.lvl>3)return 0;if(s.lvl>2)return(s.balls||0)<BALLS?BALL:0;if(s.lvl===2)return f>4&&!s.order?GUN:0;return f>1&&!s.order&&s.lvl<Math.min(2,f-1)?[4,7][s.lvl]:0;
     case'farm':return s.order||s.lvl>1?0:s.lvl?f>4?MILL:0:f>1?4:0;
     case'merc':return devOk()?DEVP:f>4&&mercs().length<MERCMAX?MERC:0;
@@ -405,6 +435,7 @@ function label(s){
   if(s.kind==='gizem')return s.lvl===1?'Gizemli yumurtayı al':'';
   if(s.kind==='egg')return s.lvl===2?'Yumurtayı atına al':'';
   if(s.kind==='lake')return cost(s)?'Göle altın at':'';
+  if(s.kind==='sunak')return s.lvl?'Bereket sunağı uyanık: tarlalar bereketli':cost(s)?'Duaya köylü çağır: '+((s.cag||0)+1)+' / '+SUNK:(s.cag||0)>=SUNK?'Köylüler yolda: '+(s.n||0)+' / '+SUNK+' duada':'Bereket sunağı: boşta köylü yok';
   if(s.kind==='peri')return s.lvl===2?'Periyi atına al':'';
   if(s.kind==='tower'&&s.lvl>3)return s.lvl===5?'Ejder yuvası':'Göl perisinin evi';
   if(s.kind==='yayla'){const n=herd(s).length,t=treesLeft(s);const w=((1-(s.grow||0))*lambDays(n)).toFixed(1).replace('.',',');return s.lvl?n?'Koyun kestir: '+n+' koyun '+(n>=FLOCK?'(sürü tam)':'(yenisi '+w+' gün sonra)'):'Koyun kalmadı, yenisi '+w+' gün sonra':t?'Yayla için '+t+' ağaç daha kestir':'Yayla kur'}
@@ -439,6 +470,8 @@ function complete(s){
   s.paid=s.pb=0;
   if(s.kind==='hearth'){S.fire.lvl++;S.fire.hp=FIREHP[S.fire.lvl];say(['','','Ocak büyüdü','Ocak harlandı','Ocak kale oldu','Büyük kale kuruldu','Şaman kulesi yükseldi'][S.fire.lvl],['','','Tarla, kule ve ikinci kat sur açıldı.','Taş sur ve akın sancağı açıldı.','En yüksek surlar açıldı.','Paralı asker tüccarı geldi. Demir sur ve su değirmeni açıldı.','Şamana altın verince kubbe kenti korur. Rünlü surlar açıldı.'][S.fire.lvl]);snd('build');burst(0,-30,26,'#f6b13f')}
   else if(s.kind==='lake'){const q=peri();q.lvl=4;q.x=s.x;q.em=1.5;q.by=s.who||'p';say('Göl perisi','Sudan çıkıyor, atının terkisine binecek.');snd('peri');burst(s.x,-4,34,'#bfe8f2')}
+  else if(s.kind==='sunak'){const B=S.units.filter(u=>u.job==='v'&&!u.sun).sort((a,b)=>(a.want?1:0)-(b.want?1:0)||ab(a.x-s.x)-ab(b.x-s.x)),u=B[0];
+    if(u){let i=1;while(S.units.some(o=>o.sun===i))i++;u.sun=i;u.want='';u.yol=u.var=0;s.cag=S.units.filter(o=>o.sun).length;say('Köylü çağrıldı',S.tod<.34||S.tod>DAWN?'Kentten yola çıkıyor, sunakta duaya duracak.':'Karanlığa kalmamak için gerekirse sabah yola çıkar.');snd('horn');burst(s.x,-60,20,'#f6d67a')}}
   else if(s.kind==='gizem'){const q=egg();s.lvl=2;setDown(S[s.who]||S.p);q.lvl=1;q.by=s.who||'p';say('Gizemli yumurta','İçinden sıcaklık geliyor. Tüccar dumana karıştı.');snd('dome');burst(s.x,-24,46,'#b79be0')}
   else if(s.kind==='egg'){setDown(S[s.who]||S.p);s.lvl=1;s.by=s.who||'p';snd('get');burst(s.x,-14,10,'#f0b444')}
   else if(s.kind==='tower'&&s.fin==='yuva'){unGun(s);const q=egg();s.lvl=5;q.lvl=3;q.x=s.x;q.by='';S.ej={n:s.id,x:s.x,y:EJY,dir:sg(s.x),vx:0,vy:0,st:0,br:0,cd:0,t:0,side:0};
@@ -711,6 +744,12 @@ function music(dt){
 /* ---------- dil: oyunun içi Türkçe kalır, ekrana çıkan her yazı seçilen dile çevrilir; iki oyuncu ayrı dilde oynayabilir ---------- */
 const sy=(n,a,b,c)=>{n=ab(n)%100;const k=n%10;return n>4&&n<21||k>4||!k?c:k===1?a:b}; // Rusça sayı çekimi
 const RU={
+'Bereket sunağı uyandı':'Алтарь изобилия пробудился','Taştaki orak parlıyor. Tarlalar artık daha çok altın verir.':'Серп на камне сияет. Поля теперь дают больше золота.','Bereket sunağı':'Алтарь изобилия','Köylü çağrıldı':'Крестьянин призван',
+'Kentten yola çıkıyor, sunakta duaya duracak.':'Он выходит из города и встанет у алтаря на молитву.','Karanlığa kalmamak için gerekirse sabah yola çıkar.':'Чтобы не идти в темноте, он может выйти утром.',
+'Bereket sunağı uyanık: tarlalar bereketli':'Алтарь изобилия пробуждён: поля щедры','Bereket sunağı: boşta köylü yok':'Алтарь изобилия: нет свободных крестьян',
+'Batı ormanının dibinde bereket sunağı var. Her köylü 6 altın, dört köylü onu uyandırır.':'В глубине западного леса стоит алтарь изобилия. Крестьянин — 6 золотых, четверо его пробудят.','Doğu ormanının dibinde bereket sunağı var. Her köylü 6 altın, dört köylü onu uyandırır.':'В глубине восточного леса стоит алтарь изобилия. Крестьянин — 6 золотых, четверо его пробудят.',
+'Duaya gidiyorum. Yol uzun, dizler eski.':'Иду молиться. Путь длинный, колени старые.','Bereket Ana çağırmış. Ben de aç kaldım zaten.':'Мать Изобилия зовёт. А я как раз голодный.','Altı altına diz çökülür mü? Çökülür.':'За шесть золотых — на колени? Легко.','Ormanın dibine tek başıma. Ne güzel fikir kralım.':'Один в самую чащу. Чудесная мысль, король.',
+'Bereket Ana, bu sefer de tarlaya bak, bana değil.':'Мать Изобилия, гляди на поле, а не на меня.','Diz çöktüm. Bir daha kalkamam zaten.':'Встал на колени. Обратно уже не встану.','Ana, ekmek ver. Yanında peynir de olur.':'Матушка, дай хлеба. Можно и с сыром.','Taş soğuk, niyet sıcak.':'Камень холодный, помыслы тёплые.',
 'Göl perisi kaçırılıyor':'Фею похищают','Batıda bir gölge onu kovuğa götürüyor. Yetişirsen bırakır.':'На западе тень тащит её в логово. Догони — и бросит.','Doğuda bir gölge onu kovuğa götürüyor. Yetişirsen bırakır.':'На востоке тень тащит её в логово. Догони — и бросит.',
 'Göl perisi kurtuldu':'Фея спасена','Biraz dinlenip kalenin ortasına yürüyecek.':'Отдохнёт и пойдёт в центр крепости.','Göl perisi kovuğa götürüldü':'Фею утащили в логово','Elinden kurtulup gölüne döner. 30 altınla yeniden çağırabilirsin.':'Она вырвется и вернётся в озеро. Позвать снова — 30 золотых.',
 'Göl perisi batıda kaçırılıyor! Gölgeye yetişirsen bırakır.':'Фею похищают на западе! Догони тень — и она её бросит.','Göl perisi doğuda kaçırılıyor! Gölgeye yetişirsen bırakır.':'Фею похищают на востоке! Догони тень — и она её бросит.',
@@ -763,6 +802,7 @@ const RU={
 'Üç yüz yaşındayım, dizlerim dört yüz.':'Мне триста лет, а коленям — четыреста.','Ruhlara sordum, onlar da bilmiyormuş.':'Спросил у духов. Они тоже не знают.','Asamı gören oldu mu? Ha, elimdeymiş.':'Никто мой посох не видел? А, в руке.','Atalarımla konuştum. Yine ne zaman evleneceğimi sordular.':'Говорил с предками. Опять спрашивали, когда женюсь.','Örgülerim çorbaya girdi yine.':'Опять косы в суп окунул.','Aşağıdakiler! Çay koyan var mı?':'Эй, внизу! Чайник кто-нибудь поставит?','Kurt ruhunu çağırdım, köpek geldi. O da olur.':'Звал дух волка, пришла собака. Тоже сойдёт.','Davulumu saklamışlar. Kim yaptı bilmiyorum ama kulenin altındakiler çok dinç.':'Кто-то спрятал мой бубен. Не знаю кто, но под башней все подозрительно выспались.','Şapkamın boynuzları gerçek. Sahibi arada soruyor.':'Рога на шапке настоящие. Хозяин иногда спрашивает.','Kemiklere baktım: yarın da gün doğacak.':'Бросил кости: завтра опять рассветёт.','Yağmur dansı yaptım, iki gündür çatı akıyor.':'Сплясал танец дождя. Второй день крыша течёт.','Yüksekten korktuğumu kimseye söyleme.':'Только никому: я высоты боюсь.','Ayının ruhu benden özür bekliyormuş. Beklesin.':'Дух медведя ждёт от меня извинений. Пусть ждёт.','Bana şaman de, ulu de, ama nine de deme, dede de deme.':'Зови меня шаманом, зови великим, но не бабушкой. И не дедушкой.','Hava güzel, bugün ruhları rahat bırakacağım.':'Погода хорошая, дам духам выходной.','Tütsü yaktım, üç kişi yangın var diye su getirdi.':'Зажёг благовония — трое прибежали тушить.','Öğle uykusu da bir ayindir, sakın bölme.':'Дневной сон — тоже обряд. Не мешать.','Asanın ışığı yetmiyor, mum getirin!':'Посох еле светит, несите свечи!','Gölgeler geldi. Ben çarıksız yakalandım.':'Тени пришли, а я без обуви.','Sakin olun! Panik ayinini ben yönetirim.':'Спокойно! Обряд паники провожу я.','Uykum var ama rol icabı gizemli duruyorum.':'Спать хочу, но по должности стою загадочный.','Ay kızarmış. Ben bir şey yapmadım!':'Луна покраснела. Это не я!','Kızıl ay mı? O ayini çarşamba denemiştim…':'Красная луна? Так вот что было в среду…','Kubbe açık! Sakın dokunmayın, yeni sildim.':'Купол поднят! Руками не трогать, только протёр.','Kubbeyi ben yaptım, garantisi sabaha kadar.':'Купол моей работы. Гарантия до утра.','Kubbe kırıldı. Garantiye girmiyor, sormayın.':'Купол разбили. Случай не гарантийный.','Ejder kuleme bakıp yutkundu, gördünüz mü?':'Дракон глянул на мою башню и сглотнул. Все видели?','O ejdere kim tuvalet eğitimi verecek?':'А кто дракона к горшку приучать будет?','Peri bana el salladı! Yok, arkamdakineymiş.':'Фея мне помахала! А, нет, это не мне.','Kesen boşalmış. Altın ruhu çağırabilsem burada ne işim var?':'Кошель пустой? Умел бы я звать дух золота, сидел бы я тут!','O yumurtayı sakın kırma, omlet için değil!':'Яйцо не бей, это не на яичницу!'
 };
 const AD={Tuğrul:'Тугрул',Alper:'Алпер',Börü:'Бёрю',Kutlu:'Кутлу',Sungur:'Сунгур',Toygar:'Тойгар',Aybars:'Айбарс',Demir:'Демир',Ilgaz:'Ылгаз',Yaman:'Яман'},RUR=[
+[/^Duaya köylü çağır: (\d) \/ (\d)$/,(_,a,b)=>'Призвать крестьянина: '+a+' / '+b],[/^Köylüler yolda: (\d) \/ (\d) duada$/,(_,a,b)=>'Крестьяне в пути: '+a+' / '+b+' на молитве'],[/^(\d) \/ (\d) köylü duada\.$/,(_,a,b)=>'На молитве: '+a+' / '+b+'.'],
   [/^Devam et \((\d+)\. gün\)$/,(m,n)=>'Продолжить (день '+n+')'],[/^(\d+)\. gün silinsin mi\?$/,(m,n)=>'Стереть день '+n+'?'],[/^(\d+) altın$/,(m,n)=>n+' золота'],[/^(\d+)\. gün$/,(m,n)=>'День '+n],[/^(\d+)\. gün, kaldığın yerden\.$/,(m,n)=>'День '+n+', с того же места.'],
   [/^(\d+)\. diyar: ([^,.]+)$/,(m,n,a)=>'Край '+n+': '+ç(a)],[/^(\d+)\. diyar: ([^,]+), (\d+)\. gün$/,(m,n,a,g)=>'Край '+n+': '+ç(a)+', день '+g],[/^(\d+)\. diyar: ([^,]+), (\d+)\. gün\. (.+)$/,(m,n,a,g,k)=>'Край '+n+': '+ç(a)+', день '+g+'. '+ç(k)],
   [/^Koyun kestir: (\d+) koyun (.+)$/,(m,n,k)=>'Забить овцу: '+n+' '+sy(n,'овца','овцы','овец')+' '+(k==='(sürü tam)'?'(стадо полное)':k.replace(/^\(yenisi (\S+) gün sonra\)$/,'(новая через $1 дн.)'))],[/^Koyun kalmadı, yenisi (\S+) gün sonra$/,(m,n)=>'Овец не осталось, новая через '+n+' дн.'],[/^Yayla için (\d+) ağaç daha kestir$/,(m,n)=>'Для пастбища сруби ещё '+n+' '+sy(n,'дерево','дерева','деревьев')],[/^Ağacı kestir \(yayla için (\d+) kaldı\)$/,(m,n)=>'Срубить дерево (до пастбища ещё '+n+')'],
@@ -841,6 +881,7 @@ function goal(){
   if(f>5&&!S.dome&&!rest()&&S.tod>.25&&S.tod<DUSK&&P.coins>=12+Math.min(28,S.day))return'Ocağın başında şamana altın ver: bu gece kubbe kenti korur.';
   if(S.mus)return'Paralı askerler ocak başında liderlerini seçiyor.';
   if(f>4&&!leader()&&P.coins>=MERC)return'Ocağın solundaki tüccardan asker tut ('+MERC+' altın). Beş asker olunca lider seçilir: '+n('m')+' / 5.';
+  {const s=sunak();if(s&&!s.lvl&&(s.cag||0)<SUNK&&S.tod<.3&&P.coins>=SUNP*(SUNK-(s.cag||0))&&bosKoylu(s)>=SUNK-(s.cag||0)&&sp('farm').some(f=>f.lvl))return s.x<0?'Batı ormanının dibinde bereket sunağı var. Her köylü '+SUNP+' altın, dört köylü onu uyandırır.':'Doğu ormanının dibinde bereket sunağı var. Her köylü '+SUNP+' altın, dört köylü onu uyandırır.'}
   if(!S.raid.l&&S.cave.l>0||!S.raid.r&&S.cave.r>0)return'En az 10 okçu topla, son surunun önündeki akın sancağını dik ve kovukları yık. Kalan kovuk: '+left()+'.';
   return'Akın sürüyor. Surlarda az okçu kaldı, yenilerini topla. Kalan kovuk: '+left()+'. Hepsi yıkılınca Dev Gölge gelir.';
 }
@@ -872,6 +913,7 @@ function stepUnit(u,dt){
   }
   if(u.esc){if(u.dep<1||go(u,u.esc,88,dt)){u.dep=Math.max(0,(u.dep||0)-dt/1.1);if(!u.dep)u.esc=0}return} // madenden merdivenle kaçar
   if(u.job==='v'){
+    if(u.sun)return kul(u,dt);
     if(u.want&&S.shelf[u.want]<1)u.want='';
     if(!u.want)for(const k of['bow','ham','sic'])if(S.shelf[k]>S.units.filter(o=>o.want===k&&o.job==='v').length){u.want=k;break}
     if(u.want){const x={bow:-80,ham:80,sic:140}[u.want];if(go(u,x,66,dt)){S.shelf[u.want]--;u.job={bow:'a',ham:'b',sic:'f'}[u.want];u.want='';snd('tool',u.x);burst(u.x,-30,8,'#fbeed6')}}
@@ -917,7 +959,7 @@ function stepUnit(u,dt){
     const big=f.lvl>1,A=field(f),k=Math.max(0,S.units.filter(o=>o.farm===u.farm).indexOf(u)),h=big?A.x+(k%4-1.5)*A.w/4:f.x+(k%2?22:-22);
     if(ab(u.x-h)>20)return void go(u,h,62,dt);
     loiter(u,h,big?A.w/14:14,dt);if(night||S.tod>DUSK)return;
-    u.work=u.mv?0:1;u.t+=dt;if(u.t>17){u.t=0;if(u.purse<12)u.purse++}
+    u.work=u.mv?0:1;u.t+=dt*(1+BRKT*bereket());if(u.t>17){u.t=0;if(u.purse<12)u.purse++}
   }
 }
 const NAMES=['Tuğrul','Alper','Börü','Kutlu','Sungur','Toygar','Aybars','Demir','Ilgaz','Yaman'];
@@ -1115,7 +1157,8 @@ let mS=9;const mercX=u=>9+(u.mx||0)*mS; // çok asker olunca sıra sıkışır, 
 function drill(){
   {const h=S.spots.find(s=>s.kind==='tower'&&s.lvl===4),late=isNight()||S.tod>DUSK;hub=h&&(!late||ab(h.x)<outer(sg(h.x)))?h.x:0} // perinin evi varsa boştaki köylü orada toplanır; ev sur dışındaysa gece ocağa döner
   mS=Math.min(9,180/Math.max(1,Math.ceil(mercs().length/2)));
-  vR=62+Math.min(150,Math.max(0,S.units.filter(u=>u.job==='v').length-12)*3);
+  vR=62+Math.min(150,Math.max(0,S.units.filter(u=>u.job==='v'&&!u.sun).length-12)*3);
+  {const s=sunak();if(s){let a=0,b=0;for(const u of S.units)if(u.sun&&u.job==='v'){a++;if(u.var)b++}s.cag=a;s.n=b}}
   const A=S.units.filter(u=>u.job==='a'&&!u.tower).sort((a,b)=>a.id-b.id),L=leader(),M=mercs(),c={l:0,r:0,x:0},n={l:0,r:0,x:0},key=u=>u.rd===1?'x':sk(u.side);
   for(const u of A)n[key(u)]++;const z={};for(const u of A){const k=key(u);u.sl=c[k]++;u.sn=n[k];const q=k+u.sl%2;u.sx=z[q]=(z[q]||0)+gapOf(u)}
   let line=0;const y={},i={'-1':0,1:0};merW[-1]=merW[1]=0;
@@ -1151,7 +1194,7 @@ function archer(u,dt,night){
   if(bd>125)go(u,b.x,56,dt);else{u.dir=sg(b.x-u.x)||1;if(u.cd<=0){u.cd=1.9;shoot(u.x,-22,{x:b.x,y:-7,id:b.id},'beast:'+u.id,1,O)}}
 }
 function strike(u){ // gölge bir insana dokundu
-  if(u.inv>0)return;if(u.rd&&u.ar>0&&ab(u.x)>1000){u.ar--;u.inv=.9;snd('hit',u.x);burst(u.x,-18,5,'#c9b08c');return}u.inv=2.2;u.purse=0;snd('hurt',u.x);burst(u.x,-20,10,'#fbeed6');
+  if(u.inv>0)return;u.sun=u.yol=u.var=0;if(u.rd&&u.ar>0&&ab(u.x)>1000){u.ar--;u.inv=.9;snd('hit',u.x);burst(u.x,-18,5,'#c9b08c');return}u.inv=2.2;u.purse=0;snd('hurt',u.x);burst(u.x,-20,10,'#fbeed6');
   if(u.job==='v'){ // köylü ölmez: en yakın obaya kaçar, yeniden göçer olur
     let h=0;for(const d of[-1,1])for(const c of camps(d))if(!isYayla(d*c)&&(!h||ab(d*c-u.x)<ab(h-u.x)))h=d*c; // yayla olmuş obaya gitmez
     const son=!h;if(son){const d=sg(u.x)||u.side;h=d*(eg(d)-60)} // oba kalmadıysa haritanın sonunda bekler
@@ -1675,7 +1718,7 @@ function step(dt){
   if(!gifted&&mode==='play')gift();
   if(bubs.length)bubs=bubs.filter(b=>{b.a+=dt;return(b.l-=dt)>0});
   clock+=dt;const duo=S.p2&&S.p2.on;
-  move(S.p,K,dt);S.p.inv-=dt;near=nearOf(S.p);
+  binekDon(dt);move(S.p,K,dt);S.p.inv-=dt;near=nearOf(S.p);
   if(duo){netMove(S.p2,dt);near2=nearOf(S.p2)}else near2=null;
   // son altın da dairesinde görünsün diye yapı kısa bir an sonra başlar
   for(const s of S.spots)if(s.full>0&&(s.full-=dt)<=0){s.full=0;complete(s)}
@@ -1753,7 +1796,7 @@ function unitBits(u){
 const foeBits=f=>(f.type&3)|(f.type&4?1024:0)|(f.type&8?16384:0)|(f.dig>0?2048:0)|(f.cs||0)<<12|(f.hit>0?4:0)|(f.home?8:0)|(f.loot?f.loot.k==='p'?48:f.loot.k==='s'?32:16:0)|((f.look||0)+1)<<6|(f.raid?256:0)|(f.side>0?512:0);
 const HIDE=new Set(['id','z','who','pb','idle','thief','sday','gv','sh','flock','kick','fade','full','em','fin','zt','mday','wt','gx']);
 function headOf(){const L=leader();return{day:S.day,fire:{lvl:S.fire.lvl,hp:Math.ceil(S.fire.hp)},shelf:S.shelf,cave:{l:Math.ceil(S.cave.l),r:Math.ceil(S.cave.r)},cn:S.cn,fell:S.fell,raid:S.raid,boss:S.boss||0,bside:S.bside||0,
-  dome:S.dome||0,dhp:Math.ceil(S.dhp||0),dl:S.dl||0,dr:S.dr||0,st:S.st,hold:S.hold||0,mside:S.mside||0,mus:S.mus?{go:S.mus.go?1:0}:null,realm:realm(),won:S.won||0,rday:S.rday||0,ql:S.q.length,ln:L?L.name:''}}
+  dome:S.dome||0,dhp:Math.ceil(S.dhp||0),dl:S.dl||0,dr:S.dr||0,sun:S.sun||0,st:S.st,hold:S.hold||0,mside:S.mside||0,mus:S.mus?{go:S.mus.go?1:0}:null,realm:realm(),won:S.won||0,rday:S.rday||0,ql:S.q.length,ln:L?L.name:''}}
 // bir tur: değişen her şey
 function gather(all){
   const o=NET.ops,c=NET.c,px=S.p2.x,far=x=>!all&&NET.n%3&&ab(x-px)>1000;
@@ -2053,7 +2096,7 @@ const putTree=(k,x,s=1,y=2,v=tv(x))=>g.drawImage(tree(k,v),x-65*s,y-184*s,130*s,
 // çalı, eğrelti, kaya, devrik kütük: ormanın dibi
 function dip(i){
   const x=i*74+hash(i+160)*46,d=sg(x),a=ab(x);if(a<900||a>eg(d)-200||hash(i+171)<.2)return null;
-  if(camps(d).some(c=>ab(a-c)<130)||S.spots.some(q=>q.kind==='yayla'?q.lvl&&ab(q.h-x)<YR+20||ab(q.x-x)<44:q.kind==='tree'||q.kind==='peri'||q.kind==='egg'?0:ab(q.x-x)<(q.kind==='lake'?110:q.kind==='mine'||q.kind==='big'?92:q.kind==='farm'?150:q.kind==='den'?84:46)))return null;
+  if(camps(d).some(c=>ab(a-c)<130)||S.spots.some(q=>q.kind==='yayla'?q.lvl&&ab(q.h-x)<YR+20||ab(q.x-x)<44:q.kind==='tree'||q.kind==='peri'||q.kind==='egg'?0:ab(q.x-x)<(q.kind==='lake'?110:q.kind==='sunak'?170:q.kind==='mine'||q.kind==='big'?92:q.kind==='farm'?150:q.kind==='den'?84:46)))return null;
   return{x,k:hash(i+180)*6|0,s:.75+hash(i+190)*.6}
 }
 function dipResim(k){
@@ -2069,7 +2112,7 @@ function dipResim(k){
 // süs ağaçları: her biri en yakındaki kesilebilir ağaca bağlıdır, o kesilince birlikte devrilir
 function decor(i){
   const x=i*40+hash(i+60)*26,a=ab(x);
-  if(a<960||a>eg(sg(x))-260||hash(i+70)<.25||a>CAVE-130&&(a-CAVE+130)%GAP<260||camps(sg(x)).some(c=>ab(a-c)<110)||S.spots.some(q=>q.kind==='yayla'&&q.lvl&&ab(q.h-x)<YR)||S.spots.some(s=>s.kind==='big'&&ab(s.x-x)<105))return null;
+  if(a<960||a>eg(sg(x))-260||hash(i+70)<.25||a>CAVE-130&&(a-CAVE+130)%GAP<260||camps(sg(x)).some(c=>ab(a-c)<110)||S.spots.some(q=>q.kind==='yayla'&&q.lvl&&ab(q.h-x)<YR)||S.spots.some(s=>s.kind==='big'&&ab(s.x-x)<105||s.kind==='sunak'&&ab(s.x-x)<190))return null;
   if(S.spots.some(q=>(q.kind==='wall'||q.kind==='tower'||q.kind==='den')&&ab(q.x-x)<(q.kind==='den'?78:52)))return null;
   if(!owner(x))return null; // kesilemeyen süs ağacı olmasın
   return{x,k:hash(i+80)<.55?0:hash(i+81)<.5?1:2,s:.72+hash(i+82)*.5};
@@ -3214,6 +3257,79 @@ function lakeAt(s){
   for(let i=0;i<14;i++){const e=i<7?-1:1,a=x+e*(66+(i%7)*4.4),h=20+hash(i+3)*22,w=sin(clock*1.3+i)*2;line(g,[[a,6],[a+w,-h]],1.6,i%2?'#5f8a48':'#7fa65a');if(i%3===0)line(g,[[a+w,-h],[a+w*1.1,-h-7]],3,'#7a4a2c')}
   for(let i=0;i<6;i++){const k=(clock*.12+hash(i+x))%1;g.globalAlpha=sin(k*Math.PI)*.9;disc(g,x-60+hash(i*3+1)*120+sin(clock+i)*8,-6-k*52,1.4,'#dff6fb')}g.globalAlpha=1;
 }
+// --- bereket sunağı: yıkık kemer, diskini kucaklayan burma ağaç, basamaklar ve tanrıça. Taş kısmı bir kez çizilir
+const SNT={m:'#39423f',b:['#7d887e','#707b73','#89948a','#646f69','#767f78'],l:'#b6bfab',d:'#4a544f'},SND=-139;
+function orakYolu(c,x,y,k){const q=(a,b)=>[x+a*k,y+b*k];c.moveTo(...q(-5,8));c.bezierCurveTo(...q(13,17),...q(27,-9),...q(5,-19));c.bezierCurveTo(...q(-3,-22.5),...q(-12,-20),...q(-17,-12));c.bezierCurveTo(...q(-8,-16.5),...q(3,-16),...q(8,-7));c.bezierCurveTo(...q(12,2),...q(4,8),...q(-2,4))}
+function orakCiz(x,y,k,c1,c2){line(g,[[x-4*k,y+5*k],[x-12*k,y+19*k]],4.4*k,c2);line(g,[[x-4*k,y+5*k],[x-11.4*k,y+18*k]],2.6*k,c1);line(g,[[x-7*k,y+5*k],[x-1*k,y+8*k]],2.6*k,c1);pth(g,c=>orakYolu(c,x,y,k),c1)}
+function sutun(x,w,h,kir,sd){ // yivli, çatlak sütun; kir: tepesi kırık
+  const T=-h,p=kir?[[x-w,0],[x-w+1,T+8],[x-w*.4,T],[x+w*.1,T+9],[x+w*.6,T+3],[x+w-1,T+14],[x+w,0]]:[[x-w,0],[x-w+1,T],[x+w-1,T],[x+w,0]];
+  icine(p,()=>{rect(g,x-w,T-2,w*2,h+4,SNT.b[0]);for(let i=0;i<5;i++){const a=x-w+i*w*.4;rect(g,a+w*.26,T-2,w*.13,h+4,SNT.d);rect(g,a+w*.04,T-2,w*.07,h+4,SNT.l)}for(let y=-26,i=0;y>T;y-=27+hash(sd+i)*8,i++){rect(g,x-w,y,w*2,1.6,SNT.m);rect(g,x-w,y+1.6,w*2,.8,SNT.l)}
+    g.globalAlpha=.32;rect(g,x+w*.3,T-2,w,h+4,'#1d2628');g.globalAlpha=1;line(g,[[x-w*.5,T*.7],[x-w*.1,T*.62],[x-w*.3,T*.52],[x+w*.3,T*.43]],1.1,SNT.m)});
+  poly(g,[[x-w-6,1],[x-w-5,-6],[x-w-1,-11],[x+w+1,-11],[x+w+5,-6],[x+w+6,1]],SNT.b[1]);rect(g,x-w-5,-6.4,w*2+10,1.3,SNT.l);rect(g,x-w-1,-11.4,w*2+2,1.1,SNT.l);
+  if(!kir){poly(g,[[x-w-1,T+6],[x-w-6,T-4],[x+w+6,T-4],[x+w+1,T+6]],SNT.b[2]);rect(g,x-w-7,T-10,w*2+14,6.4,SNT.b[0]);rect(g,x-w-7,T-10,w*2+14,1.3,SNT.l);rect(g,x+w*.4,T-9,w*.6+7,5,SNT.d)}
+}
+function sunakTas(){
+  const K=['#3e3530','#57493f','#776454','#2b2524'],Q=(c,w,...v)=>{g.beginPath();g.moveTo(v[0],v[1]);for(let i=2;i<v.length;i+=4)g.quadraticCurveTo(v[i],v[i+1],v[i+2],v[i+3]);g.lineWidth=w;g.lineCap='round';g.strokeStyle=c;g.stroke()};
+  // dikili taşlar
+  for(const[x,w,h,e]of[[-176,15,62,-5],[-158,10,38,3],[170,17,74,5],[190,10,40,-3]]){poly(g,[[x-w,2],[x-w*.86+e,-h*.7],[x-w*.3+e,-h],[x+w*.5+e,-h*.92],[x+w*.9+e,-h*.55],[x+w,2]],SNT.b[3]);poly(g,[[x+w*.1+e*.5,2],[x+w*.3+e,-h*.94],[x+w*.5+e,-h*.92],[x+w*.9+e,-h*.55],[x+w,2]],SNT.d);line(g,[[x-w*.8+e,-h*.68],[x-w*.3+e,-h*.98],[x+w*.4+e,-h*.91]],1.3,SNT.l)}
+  // yıkık kemer: sol parça sağlam sütundan doğar, sağdan kısa bir parça kalmış
+  for(const[a0,a1]of[[180,262],[305,360]])for(let a=a0;a<a1-3;a+=8.2){const b=a+7.6,R1=128,R2=92,q=(u,k)=>[Math.cos(u*Math.PI/180)*(R1+k),-132+sin(u*Math.PI/180)*(R2+k)],e=hash(a*3.1);if(a0===305&&a<312)continue;poly(g,[q(a,11),q(b,11),q(b,-11),q(a,-11)],SNT.b[e*5|0]);line(g,[q(a+.6,10.4),q(b-.6,10.4)],1.3,SNT.l);line(g,[q(a+.6,-10),q(b-.6,-10)],1.8,SNT.d);line(g,[q(b+.3,11),q(b+.3,-11)],1.2,SNT.m)}
+  sutun(-128,11,122,0,3);sutun(128,11,122,0,9);
+  for(const[x,n]of[[-132,20],[-96,13],[-64,10],[118,16]])sarmasik(x-8,x<-120||x>100?-128:x<-80?-196:-211,16,n+10,x);
+  // burma gövde: iki kola ayrılıp taş diski kucaklar
+  const gov=c=>{c.moveTo(-62,-16);c.bezierCurveTo(-36,-26,-30,-50,-29,-74);c.bezierCurveTo(-30,-96,-50,-112,-45,-142);c.bezierCurveTo(-43,-160,-34,-172,-27,-182);c.lineTo(-22,-176);c.bezierCurveTo(-32,-160,-34,-148,-31,-134);c.bezierCurveTo(-28,-116,-12,-108,0,-106);c.bezierCurveTo(14,-108,29,-118,32,-136);c.bezierCurveTo(34,-150,30,-162,22,-174);c.lineTo(28,-181);c.bezierCurveTo(40,-166,47,-154,46,-138);c.bezierCurveTo(46,-112,31,-98,29,-72);c.bezierCurveTo(30,-48,40,-26,64,-16)};
+  for(const[w,...v]of[[6,-44,-148,-62,-168,-92,-166],[3.4,-70,-166,-84,-184,-104,-186],[2.4,-88,-166,-104,-160,-116,-168],[4.6,-30,-176,-38,-196,-62,-206],[2.6,-46,-199,-50,-212,-66,-220],[3.6,-26,-180,-18,-200,-26,-216],[6,45,-146,66,-164,90,-160],[3.2,70,-161,80,-180,100,-180],[2.4,86,-160,100,-152,114,-158],[4.6,27,-176,36,-198,58,-204],[2.6,42,-198,46,-212,60,-222],[3.4,24,-178,18,-198,30,-214]]){Q(K[3],w+1.6,...v);Q(K[1],w,...v);Q(K[2],w*.3,v[0],v[1]-w*.2,v[2],v[3]-w*.2,v[4],v[5]-w*.2)}
+  pth(g,gov,K[1]);icineY(gov,()=>{for(let i=0;i<9;i++){const a=-46+i*11;Q(i%2?K[0]:K[3],i%2?4:2,a-12,-10,a-4+sin(i)*8,-60,a*.5+6,-88,a*.9+(a<0?-10:12),-118,a*.5+(a<0?-22:22),-178)}for(let i=0;i<6;i++){const a=-40+i*15;Q(K[2],1.6,a-9,-12,a,-58,a*.5+3,-86,a+(a<0?-8:10),-120,a*.5+(a<0?-20:20),-176)}g.globalAlpha=.3;rect(g,8,-190,60,190,'#1a1618');g.globalAlpha=1});
+  // basamaklar
+  tasY([[-118,2],[-116,-8],[116,-8],[118,2]],SNT,5,70,.95);rect(g,-117,-9,234,1.8,SNT.l);tasY([[-96,-8],[-94,-16],[94,-16],[96,-8]],SNT,12,56,.9);rect(g,-95,-17,190,1.7,SNT.l);tasY([[-72,-16],[-70,-25],[70,-25],[72,-16]],SNT,23,42,.95);rect(g,-71,-26,142,1.8,SNT.l);
+  poly(g,[[-118,2],[-116,-8],[-108,-8],[-104,-2],[-110,2]],SNT.m);
+  // basamaklara inen kökler
+  for(const[w,...v]of[[9,-34,-34,-54,-30,-64,-16,-74,-6,-96,2],[6,-28,-30,-42,-22,-44,-12,-46,-4,-58,2],[9,36,-34,56,-32,66,-18,78,-6,104,2],[6,30,-30,40,-20,46,-10,50,-2,66,2]]){Q(K[3],w+2,...v);Q(K[1],w,...v);Q(K[2],w*.3,...v.map((q,i)=>i%2?q-w*.22:q))}
+  // tanrıça: başında başak tacı, kolunda demet, belinde bereket boynuzu
+  const A='#aeb5a3',B='#8d9588',C='#687168',H='#d6dbc6';tasY([[-22,-25],[-20,-39],[20,-39],[22,-25]],SNT,31,10,.7);rect(g,-23,-41.5,46,3,SNT.b[2]);rect(g,-23,-41.5,46,1,SNT.l);
+  pth(g,c=>{c.moveTo(-15,-41);c.bezierCurveTo(-12,-56,-9,-64,-10,-78);c.quadraticCurveTo(-9,-86,-3,-87);c.lineTo(4,-87);c.quadraticCurveTo(10,-86,10,-78);c.bezierCurveTo(9,-64,13,-56,16,-41)},A);pth(g,c=>{c.moveTo(4,-87);c.quadraticCurveTo(10,-86,10,-78);c.bezierCurveTo(9,-64,13,-56,16,-41);c.lineTo(6,-41);c.bezierCurveTo(7,-60,5,-74,4,-87)},B);
+  for(const[a,b]of[[-9,-5],[-4,-2],[1,1],[6,4],[11,7]])line(g,[[a,-42],[(a+b)/2,-54],[b,-65]],1.1,C);line(g,[[-9,-66],[0,-63.6],[9,-66]],1.8,C);line(g,[[-9,-67],[0,-64.8],[9,-67]],.8,H);
+  pth(g,c=>{c.moveTo(-9,-80);c.bezierCurveTo(-10,-100,-5,-103,0,-103);c.bezierCurveTo(6,-103,10,-100,10,-80);c.lineTo(6,-84);c.lineTo(-6,-84)},C);pth(g,c=>c.ellipse(0,-93,4.9,6,0,0,TAU),H);pth(g,c=>{c.moveTo(1,-99);c.quadraticCurveTo(5.4,-96,4.6,-90);c.quadraticCurveTo(3,-87,0,-87);c.quadraticCurveTo(2.4,-92,1,-99)},A);line(g,[[-2.9,-93.4],[-.9,-93]],.8,C);line(g,[[1.2,-93],[3.2,-93.4]],.8,C);line(g,[[-1,-89.6],[1.4,-89.6]],.7,C);line(g,[[0,-93],[-.4,-91]],.6,C);
+  for(let i=-3;i<4;i++){const a=i*.34,X=sin(a)*7,Y=-96-Math.cos(a)*4;line(g,[[X,Y],[X+sin(a)*7,Y-8+ab(i)*.8]],1.1,H);pth(g,c=>c.ellipse(X+sin(a)*7,Y-8+ab(i)*.8,1.5,3,a,0,TAU),H)}
+  for(let i=0;i<9;i++){const a=-.98+i*.115,X=-10+sin(a)*26,Y=-66-Math.cos(a)*26;line(g,[[-9+i*.3,-54],[-10+sin(a)*6,-66],[X,Y]],1,i%2?H:A);pth(g,c=>c.ellipse(X,Y,1.7,3.8,a,0,TAU),i%2?H:B)}rect(g,-13,-66,8,2.4,C);line(g,[[-8,-81],[-15,-72],[-6,-63]],4.4,B);line(g,[[-8,-81],[-15,-72],[-6,-63]],2.6,A);
+  line(g,[[8,-81],[14,-72],[11,-62]],4.2,C);line(g,[[8,-81],[13.4,-72],[11,-62]],2.4,B);pth(g,c=>{c.moveTo(7,-58);c.bezierCurveTo(12,-52,20,-54,20,-66);c.lineTo(28,-67);c.bezierCurveTo(29,-50,15,-44,7,-58)},B);for(const[a,b]of[[21,-69],[24.4,-71],[27.4,-69]])disc(g,a,b,2.5,A);
+  // taş disk
+  disc(g,0,SND,35,SNT.m);disc(g,0,SND,33.6,SNT.b[2]);disc(g,2,SND+2,31.6,SNT.b[3]);disc(g,0,SND,29.6,SNT.b[1]);for(let i=0;i<24;i++){const a=i/24*TAU;line(g,[[Math.cos(a)*29.8,SND+sin(a)*29.8],[Math.cos(a)*33.2,SND+sin(a)*33.2]],1.2,SNT.m)}
+  g.beginPath();g.arc(0,SND,26.6,0,TAU);g.lineWidth=1.2;g.strokeStyle=SNT.d;g.stroke();g.beginPath();g.arc(0,SND,34.4,Math.PI*1.05,Math.PI*1.7);g.lineWidth=1.6;g.strokeStyle=SNT.l;g.stroke();
+  orakCiz(1,SND+1,1.02,SNT.l,SNT.l);orakCiz(0,SND,1,SNT.m,SNT.m);line(g,[[-26,SND+12],[-20,SND+15],[-21,SND+21]],1,SNT.m);line(g,[[20,SND-24],[16,SND-19],[19,SND-14]],1,SNT.m);
+  for(const[x,w,sd]of[[-140,24,4],[118,26,8],[-176,26,2],[156,40,6],[-112,20,11],[92,22,13]])yosun(x,w,sd);yosunUst(-90,-17,26,3);yosunUst(44,-26,22,7);yosunUst(-20,SND-32,14,5);yosunUst(-136,-134,16,9);
+  for(const[x,y,w]of[[-150,0,12],[146,0,14],[108,0,9]]){poly(g,[[x-w,2],[x-w*.7,-w*.7],[x,-w*.95],[x+w*.8,-w*.5],[x+w,2]],SNT.b[0]);poly(g,[[x+w*.1,2],[x+w*.2,-w*.9],[x+w*.8,-w*.5],[x+w,2]],SNT.d)}
+  for(const[x,y]of SNK){line(g,[[x,y],[x-1.4,y-7]],2,'#2c5c5c');line(g,[[x+3,y],[x+5,y-5]],1.6,'#2c5c5c');line(g,[[x-4,y],[x-6,y-4]],1.6,'#2c5c5c');pth(g,c=>c.ellipse(x-1.4,y-8,2.4,3.4,0,0,TAU),'#4fae9f');pth(g,c=>c.ellipse(x+5,y-6,1.9,2.5,.3,0,TAU),'#3f958c');pth(g,c=>c.ellipse(x-6,y-5,1.7,2.2,-.3,0,TAU),'#3f958c')}
+}
+const yosunUst=(x,y,w,sd)=>{const C=['#6f7f42','#57683a','#8a9650'];for(let i=0;i<w/2.6;i++){const q=hash(sd*3+i*1.7),h=2+q*6;poly(g,[[x+i*2.6-2.4,y],[x+i*2.6-1.6,y+h*.6],[x+i*2.6,y+h],[x+i*2.6+1.8,y+h*.5],[x+i*2.6+2.6,y]],C[q*3|0])}};
+const SNK=[[-146,1],[-84,-17],[-50,-26],[84,-17],[58,-26],[138,1],[-166,1],[160,1],[34,-118],[-37,-112]],SNC=[-80,80,-46,46],SND2=[[-56,-162,-92,-166],[-76,-172,-104,-186],[-92,-164,-116,-168],[-40,-194,-62,-206],[-50,-206,-66,-220],[-22,-196,-26,-216],[56,-160,90,-160],[78,-170,100,-180],[92,-158,114,-158],[38,-192,58,-204],[48,-206,60,-222],[20,-194,30,-214]]; // parlak otlar, adak çanakları
+function sunakAt(s){
+  const x=s.x,n=s.lvl?SUNK:s.n||0;surKoy('sunak',x,214,428,240,sunakTas);
+  for(const[a,b]of SNC.map((a,i)=>[a,i>1?-26:-17])){poly(g,[[x+a-7,b-8],[x+a+7,b-8],[x+a+3.4,b-3],[x+a+4.4,b],[x+a-4.4,b],[x+a-3.4,b-3]],'#5a4a3a');rect(g,x+a-8,b-9.6,16,2,'#a8854a')}
+  if(s.lvl){ // uyanınca dallar altın yapraklanır, basamaklarda başak biter
+    for(let i=0;i<84;i++){const[u,v,U,V]=SND2[i%SND2.length],q=.25+hash(i*3.3)*.8,a=x+mix(u,U,q)+(hash(i*7.7)-.5)*13,b=mix(v,V,q)+(hash(i*5.1)-.55)*13,w=sin(clock*1.4+i)*.3;poly(g,yaprakcik(a+w*3,b,2.6+hash(i)*2.4),['#f0c65a','#d99a35','#f7e08a'][i%3])}
+    for(let i=0;i<54;i++){const e=i%2?1:-1,a=x+e*(30+hash(i*1.9)*142),q=ab(a-x),b=q<70?-26:q<94?-17:q<116?-9:1,h=12+hash(i*2.7)*12,w=sin(clock*1.6+i*.6)*1.8;line(g,[[a,b],[a+w,b-h]],1.3,'#b98a2e');pth(g,c=>c.ellipse(a+w,b-h-2,1.7,3.8,w*.1,0,TAU),'#f0c65a')}
+  }
+  SNC.forEach((a,i)=>{if(i<n)flame(x+a,i>1?-35:-26,.5)});
+  for(let i=0;i<3;i++){const q=x-120+i*120+sin(clock*.16+i*2)*34;g.globalAlpha=.1;pth(g,c=>c.ellipse(q,-7-i%2*5,74,8,0,0,TAU),'#d4e6e0')}g.globalAlpha=1;
+}
+// parıltı karanlığın üstüne de çizilir
+function sunakIsik(s,dk){
+  const x=s.x,y=SND,k=.82+.18*sin(clock*1.9);
+  g.save();g.globalCompositeOperation='lighter';
+  for(const[i,[a,b]]of SNK.entries()){const q=(.16+dk*.34)*(.7+.3*sin(clock*1.3+i*1.7)),G=g.createRadialGradient(x+a,b-6,0,x+a,b-6,13);G.addColorStop(0,`rgba(90,230,205,${q})`);G.addColorStop(1,'rgba(60,200,190,0)');g.fillStyle=G;g.fillRect(x+a-13,b-19,26,26)}
+  if(s.lvl){const q=(.42+dk*.3)*k;for(const[r,a]of[[104,q*.6],[52,q]]){const G=g.createRadialGradient(x,y,2,x,y,r);G.addColorStop(0,`rgba(255,206,96,${a})`);G.addColorStop(.5,`rgba(246,170,60,${a*.36})`);G.addColorStop(1,'rgba(240,150,40,0)');g.fillStyle=G;g.fillRect(x-r,y-r,r*2,r*2)}}
+  g.restore();
+  if(!s.lvl)return;
+  {const G=g.createRadialGradient(x,y,3,x,y,27);G.addColorStop(0,'#8a5218');G.addColorStop(.7,'#5f3512');G.addColorStop(1,'#7c4a18');g.globalAlpha=.94;disc(g,x,y,26.4,G)}
+  g.globalAlpha=.9*k;g.beginPath();g.arc(x,y,26.6,0,TAU);g.lineWidth=2.2;g.strokeStyle='#ffd978';g.stroke();for(let i=0;i<24;i++){const a=i/24*TAU+clock*.05;line(g,[[x+Math.cos(a)*30,y+sin(a)*30],[x+Math.cos(a)*33,y+sin(a)*33]],1.5,'#ffe39a')}
+  g.save();g.shadowColor='#ffb02e';g.shadowBlur=(7+5*k)*g.getTransform().a;orakCiz(x,y,1.04,'#ffdc72','#ffc043');orakCiz(x,y,1.04,'#ffdc72','#ffc043');g.restore();g.save();g.translate(x,y);g.scale(.86,.86);g.globalAlpha=.75;pth(g,c=>{c.moveTo(-15,-13);c.bezierCurveTo(-9,-21,0,-22,6,-18);c.bezierCurveTo(24,-8,14,13,0,8);c.bezierCurveTo(10,9,20,-7,5,-16);c.bezierCurveTo(-1,-19,-9,-18,-15,-13)},'#fff6d2');g.restore();g.globalAlpha=1;
+  for(let i=0;i<14;i++){const q=(clock*.11+hash(i*4.7))%1,a=x-100+hash(i*2.9)*200+sin(clock*.8+i)*9;g.globalAlpha=sin(q*Math.PI)*.95;disc(g,a,-14-q*150,1.5+hash(i)*.8,'#ffe08a')}g.globalAlpha=1;
+}
+// diz çöküp eğilen köylü: eteği yere değer, gövdesi ağır ağır öne iner
+function duaEden(u,d){const k=.5+.5*sin(clock*1.1+u.id*2.1),tip=hash(u.id*2.3+7)*3|0;g.save();g.beginPath();g.rect(u.x-40,-70,80,71.5);g.clip();g.translate(u.x,8.5);g.rotate(d*(.08+.3*k*k));man(0,0,d,0,0,'v',{tip,cz:1,b:0});g.restore()}
+// sunak uyanıkken tarlanın üstünde altın tozu süzülür
+function bereketAt(F){for(let i=0;i<9;i++){const q=(clock*.13+hash(i*3.7+F.x))%1;g.globalAlpha=sin(q*Math.PI)*.9;disc(g,F.x-F.w/2+hash(i*2.3+F.x)*F.w+sin(clock+i)*5,-6-q*46,1.5,'#ffe08a')}g.globalAlpha=1}
 // perinin evi: topun yerinde kubbeli oda, balkonda peri
 function periHome(s){
   const x=s.x,d=sg(x);
@@ -3347,7 +3463,7 @@ function millAt(s,F){
   for(const[q,h]of[[-d*24,9],[-d*31,8]]){pth(g,c=>c.ellipse(x+q,-h/2,4.4,h/2+1,0,0,TAU),'#e8dcc0');line(g,[[x+q-2,-h],[x+q+2,-h]],1.6,'#a87a50')}
   g.restore();
 }
-function farmAt(s){const F=field(s),l=F.x-F.w/2;if(s.lvl>1)millAt(s,F);if(!s.lvl){if(S.fire.lvl>1)for(let i=0;i<5;i++)rect(g,s.x-38+i*17,-1,10,3,'#7a5a40');return}
+function farmAt(s){const F=field(s),l=F.x-F.w/2;if(s.lvl&&bereket())bereketAt(F);if(s.lvl>1)millAt(s,F);if(!s.lvl){if(S.fire.lvl>1)for(let i=0;i<5;i++)rect(g,s.x-38+i*17,-1,10,3,'#7a5a40');return}
   const k=.45+.55*cl(S.tod/.5,0,1);for(let i=0;i<(F.w-9)/3.8;i++){const x=l+6+i*3.8,h=(13+hash(i)*7)*k,w=sin(clock*1.6+i*.5)*1.6;line(g,[[x,1],[x+w,-h]],1.3,'#b98a2e');pth(g,c=>c.ellipse(x+w,-h-2,1.5,3.4,w*.1,0,TAU),'#f0c65a')}line(g,[[l,-9],[l+F.w-2,-9]],1.8,'#8a6040');for(let i=0,n=Math.round(F.w/25);i<=n;i++)rect(g,l+i*(F.w-3)/n,-14,3,15,'#8a6040')}
 function caveAt(d,ix){const x=d*cx(ix),a=ix>=razed(d);
   if(!a){const mn=S.spots.some(q=>q.kind==='mine'&&q.lvl&&ab(q.x-x)<5);for(const[i,r]of mn?[[-62,22],[-40,15],[42,16],[64,20]]:[[-46,20],[-14,28],[22,24],[50,16]]){pth(g,c=>c.ellipse(x+i,2,r,r*.8,0,Math.PI,0),'#6f635f')}for(let i=0;i<9;i++){const q=x-50+i*13;if(mn&&ab(q-x)<30)continue;line(g,[[q,0],[q,-20-hash(i)*8]],1.2,'#6f8a3c');disc(g,q,-21-hash(i)*8,3,i%2?'#c93a2b':'#f3e0b8')}return}
@@ -3364,7 +3480,7 @@ const ridge=(n,x)=>n===0?sin(x*.004)*26+sin(x*.011+2)*15+sin(x*.027)*7:n===1?sin
 // toprağın kesitinde eski kemikler: insan, hayvan ve ejder kalıntıları; yerleri hep aynı
 const KEMIK={govde:128,insan:44,kafa:20,kaburga:46,geyik:30,kemik:26};let KYER=null;
 function kemikYer(){ // her türden haritada bir tane: harita yedi parçaya bölünür, sıra diyara göre karışır; maden, kovuk ve göl altına gelmez
-  const lk=S.spots.find(s=>s.kind==='lake'),ks=[realm(),cn(-1),cn(1),lk?lk.x|0:0].join();if(KYER&&KYER.ks===ks)return KYER.L;
+  const lk=S.spots.find(s=>s.kind==='lake'),ks=[realm(),cn(-1),cn(1),lk?lk.x|0:0,S.sun||0].join();if(KYER&&KYER.ks===ks)return KYER.L;
   const h=q=>hash(realm()*17.3+q*7.9+3),T=Object.keys(KEMIK).map((t,i)=>[h(i),t]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]),A=-eg(-1)+260,B=eg(1)-260,w=(B-A)/T.length;
   const dolu=[];for(const d of[-1,1])for(let i=0;i<cn(d);i++)dolu.push([d*cx(i),94]);for(const m of S.spots)if(m.kind==='mine')dolu.push([m.x,94]);if(lk)dolu.push([lk.x,92]);
   const L=T.map((t,i)=>{const en=KEMIK[t]*1.15,a=A+w*i+en,g=Math.max(0,w-en*2);let x=a+g*h(i+20);for(let k=0;k<40&&dolu.some(([q,r])=>ab(q-x)<r+en);k++)x=a+(x-a+g*.137+9)%Math.max(1,g);return{t,x,y:h(i+40),ay:h(i+60)<.5?-1:1,ac:(h(i+80)-.5)*(t==='govde'?.07:.34)}});
@@ -3560,7 +3676,7 @@ function draw(){
   for(const d of[-1,1])for(const h of camps(d))if(vis(d*h)){const x=d*h;if(isYayla(x)){bigTent(x-36);continue}poly(g,[[x-68,1],[x-36,-46],[x-4,1]],'#a8836a');poly(g,[[x-36,-46],[x-4,1],[x-24,1]],'#7d5c4c');poly(g,[[x-42,1],[x-36,-26],[x-30,1]],'#3b2422');line(g,[[x-40,-52],[x-30,-38]],2,'#5a3b30');line(g,[[x+12,1],[x+30,-3]],4,'#5a3b30');line(g,[[x+30,1],[x+12,-3]],4,'#6d4630');flame(x+21,-3,.6)}
   for(const s of S.spots)if(s.kind==='yayla'&&s.h+YR>L-20&&s.h-YR<Rr+20)yaylaAt(s);
   const bigs=S.spots.filter(s=>s.kind==='big'&&s.x>L-150&&s.x<Rr+150);for(const s of bigs)bigTree(s);
-  for(const s of S.spots)if(s.kind==='lake'&&vis(s.x))lakeAt(s);
+  for(const s of S.spots)if(s.kind==='lake'&&vis(s.x))lakeAt(s);else if(s.kind==='sunak'&&s.x>L-230&&s.x<Rr+230)sunakAt(s);
   for(const s of S.spots)if(vis(s.x)){
     if(s.kind==='tower')towerAt(s);
     else if(s.kind==='farm')farmAt(s);
@@ -3579,7 +3695,7 @@ function draw(){
   const sik=new Map(),kalab=S.units.length>90;
   const ask=new Map();for(const f of S.foes)if(f.type===7&&f.cs===2&&f.tu&&f.gx!=null)ask.set(f.tu,f);
   for(const row of[2,0,1]){if(!row){const u=dev();if(u&&vis(u.x)){devAt(u);devYuru(u)}} // kuledekiler dev askerin arkasında, yerdekiler önünde
-  for(const u of S.units)if(u.job!=='d'&&(u.up?2:u.fr?1:0)===row&&vis(u.x)&&!(u.inv>0&&sin(clock*30)>0)){if(ask.has(u.id)||u.dh>0){const f=ask.get(u.id),y=f?sakizY(f,u.x):u.dh,w=u.wk,m=u.mv;g.save();g.translate(u.x,-y-14);g.rotate((f?-sg(f.x-f.gx)*.55:0)+sin(clock*17)*.16);g.translate(-u.x,14);u.wk=clock*26;u.mv=1;u.job==='m'?soldier(u):man(u.x,0,u.dir,clock*26,1,u.job,{tip:u.job==='a'?okTip(u):0});u.wk=w;u.mv=m;g.restore();continue}if(u.air>0){const k=1-u.air/1.1;g.save();g.translate(u.x,-10-sin(k*Math.PI)*112);g.rotate(sg(u.av)*k*TAU*1.5);g.translate(-u.x,10);u.job==='m'?soldier(u):man(u.x,0,u.dir,clock*22,1,u.job,{});g.restore();continue}if(kalab&&(u.job==='a'||u.job==='m'&&!u.lead)&&!u.up&&!(u.dep>0)&&!(u.purse>0)){const q=Math.round(u.x/4)*8+row*2+(u.job==='m'?1:0),n=sik.get(q)||0;if(n>1)continue;sik.set(q,n+1)}if(u.job==='m'){soldier(u);continue}const y=u.up?[0,-71,-90,-106][u.up]:u.dep>0?u.dep*PIT:0,xo=u.up===3?-sg(u.x)*(u.gun?8:21):u.up===2?(u.id%2?7:-7):0;man(u.x+xo,y,u.dir,(u.wk||0)+u.id,u.mv,u.job,{tip:u.job==='a'?okTip(u):u.job==='v'||u.job==='b'||u.job==='n'||u.job==='f'?hash(u.id*2.3+7)*3|0:0,work:u.work,gun:u.gun,sh:u.rd&&u.ar>0?u.ar:0,pick:u.dep>=1,purse:u.purse>0&&u.job!=='n',draw:u.cd<.4})}}
+  for(const u of S.units)if(u.job!=='d'&&(u.up?2:u.fr?1:0)===row&&vis(u.x)&&!(u.inv>0&&sin(clock*30)>0)){if(ask.has(u.id)||u.dh>0){const f=ask.get(u.id),y=f?sakizY(f,u.x):u.dh,w=u.wk,m=u.mv;g.save();g.translate(u.x,-y-14);g.rotate((f?-sg(f.x-f.gx)*.55:0)+sin(clock*17)*.16);g.translate(-u.x,14);u.wk=clock*26;u.mv=1;u.job==='m'?soldier(u):man(u.x,0,u.dir,clock*26,1,u.job,{tip:u.job==='a'?okTip(u):0});u.wk=w;u.mv=m;g.restore();continue}if(u.air>0){const k=1-u.air/1.1;g.save();g.translate(u.x,-10-sin(k*Math.PI)*112);g.rotate(sg(u.av)*k*TAU*1.5);g.translate(-u.x,10);u.job==='m'?soldier(u):man(u.x,0,u.dir,clock*22,1,u.job,{});g.restore();continue}if(kalab&&(u.job==='a'||u.job==='m'&&!u.lead)&&!u.up&&!(u.dep>0)&&!(u.purse>0)){const q=Math.round(u.x/4)*8+row*2+(u.job==='m'?1:0),n=sik.get(q)||0;if(n>1)continue;sik.set(q,n+1)}if(u.job==='m'){soldier(u);continue}const y=u.up?[0,-71,-90,-106][u.up]:u.dep>0?u.dep*PIT:0,xo=u.up===3?-sg(u.x)*(u.gun?8:21):u.up===2?(u.id%2?7:-7):0;const du=duada(u);if(du){duaEden(u,du);continue}man(u.x+xo,y,u.dir,(u.wk||0)+u.id,u.mv,u.job,{tip:u.job==='a'?okTip(u):u.job==='v'||u.job==='b'||u.job==='n'||u.job==='f'?hash(u.id*2.3+7)*3|0:0,work:u.work,gun:u.gun,sh:u.rd&&u.ar>0?u.ar:0,pick:u.dep>=1,purse:u.purse>0&&u.job!=='n',draw:u.cd<.4})}}
   for(const s of S.spots)if(s.big&&s.kind==='chest'&&vis(s.x))chestAt(s); // kalabalığın önünde
   for(const q of tun)if(q.v?vis(q.a):vis(q.a)||vis(q.b))if(q.v)shaft(q.a,1,cl(q.l/2,0,1));else tunnel(q.a,q.b,0,1,cl(q.l/2,0,1));
   for(const f of S.foes)if(f.dig>0&&vis(f.x))tunnel(f.sx,f.ex,0,cl(f.dig/DIG,.02,1),1);
@@ -3601,7 +3717,7 @@ function draw(){
     sx.setTransform(1,0,0,1,0,0);sx.globalCompositeOperation='source-over';sx.clearRect(0,0,shade.width,shade.height);sx.fillStyle=redMoon()?`rgba(28,6,22,${dk*.6})`:`rgba(7,12,32,${dk*.6})`;sx.fillRect(0,0,shade.width,shade.height);sx.globalCompositeOperation='destination-out';
     const Ls=[[0,-30,170+S.fire.lvl*45],...PS().map(P=>P.tree?[P.x+(P.ox||0)*P.climb,DECK*P.climb-20,110]:[P.x+P.dir*16,-60,115]),...[-1,1].flatMap(d=>camps(d).map(h=>isYayla(d*h)?[d*h-36,-26,85]:[d*h+21,-10,100]))];
     if(S.fire.lvl>5)Ls.push([TWX,-270,S.dome?190:120]);
-    for(const s of S.spots){if(s.kind==='wall'&&s.lvl)Ls.push([s.x-sg(s.x)*22,-36,95]);if(s.kind==='tower'&&s.lvl)Ls.push([s.x,-80,75]);if(s.kind==='mine'&&s.lvl)Ls.push([s.x-21,36,85]);if(s.kind==='yayla'&&s.lvl)Ls.push([s.x+sg(s.x)*30,-16,110]);if(s.kind==='den')Ls.push([s.x,-34,95]);if(s.kind==='lake')Ls.push([s.x,-14,130]);if(s.kind==='farm'&&s.lvl>1){const F=field(s);Ls.push([F.x-sg(s.x)*(F.w/2-30),-50,95])}if(s.kind==='peri'&&(s.lvl===2||s.lvl>3))Ls.push([s.x,-28,85]);if(s.kind==='raid'&&S.raid[sk(s.x)])Ls.push([s.x,-50,110]);if(s.kind==='big'&&!PS().some(P=>P.tree===s.id))Ls.push([s.x+10,DECK-26,95])}
+    for(const s of S.spots){if(s.kind==='wall'&&s.lvl)Ls.push([s.x-sg(s.x)*22,-36,95]);if(s.kind==='tower'&&s.lvl)Ls.push([s.x,-80,75]);if(s.kind==='mine'&&s.lvl)Ls.push([s.x-21,36,85]);if(s.kind==='yayla'&&s.lvl)Ls.push([s.x+sg(s.x)*30,-16,110]);if(s.kind==='den')Ls.push([s.x,-34,95]);if(s.kind==='lake')Ls.push([s.x,-14,130]);if(s.kind==='sunak')Ls.push([s.x,-90,s.lvl?260:70+(s.n||0)*26]);if(s.kind==='farm'&&s.lvl>1){const F=field(s);Ls.push([F.x-sg(s.x)*(F.w/2-30),-50,95])}if(s.kind==='peri'&&(s.lvl===2||s.lvl>3))Ls.push([s.x,-28,85]);if(s.kind==='raid'&&S.raid[sk(s.x)])Ls.push([s.x,-50,110]);if(s.kind==='big'&&!PS().some(P=>P.tree===s.id))Ls.push([s.x+10,DECK-26,95])}
     if(S.ej&&S.ej.st)Ls.push([S.ej.x,S.ej.y,S.ej.br>0?230:150]);if(S.ej&&S.ej.br>0)Ls.push([S.ej.x+S.ej.dir*104,-20,190]);for(const s of S.spots)if(s.kind==='gizem'&&s.lvl===1||s.kind==='egg'&&s.lvl===2)Ls.push([s.x,-24,100]);
     {const d=raidSide();if(d&&besieged(d))Ls.push([d*(cpos(d)-225),-14,190])}
     const on=Ls.filter(l=>l[0]>L-150&&l[0]<Rr+150);
@@ -3613,6 +3729,7 @@ function draw(){
     for(let i=0;i<16;i++){const x=L+((hash(i)*900+clock*6*(hash(i+1)-.5)-L*.98)%(Rr-L)+(Rr-L))%(Rr-L);g.globalAlpha=dk*Math.max(0,sin(clock*1.4+i*2));disc(g,x,-14-hash(i+2)*60-sin(clock+i)*6,1.2,'#f6e08a')}g.globalAlpha=1;
   }
   if(dk>.02)for(const s of S.spots)if(s.kind==='wall'&&s.lvl===6&&vis(s.x))runeGlow(s,dk);
+  {const s=sunak();if(s&&s.x>L-230&&s.x<Rr+230)sunakIsik(s,dk)}
   for(const b of bolts){const k=cl(b.l/.26,0,1);g.globalAlpha=k*.45;line(g,b.P,7,'#58b8d8');g.globalAlpha=k;line(g,b.P,2.2,'#eafcff');g.globalAlpha=1}
   if(S.ej)flameAt(S.ej);
   if(S.dg>0)domeDraw();
@@ -3667,7 +3784,7 @@ function overlay(ox,dk){
   for(const s of S.spots)if(s.kind==='wall'&&s.lvl)rect(g,X(s.x)-1.5,y-7,3,14,'#d8c6a2');
   for(const s of S.spots)if(s.kind==='den'){const q=X(s.x);poly(g,[[q,y-9],[q+4,y-5],[q,y-1],[q-4,y-5]],'#a9dcff')}
   if(S.ej&&S.ej.st)poly(g,[[X(S.ej.x)-7,y-10],[X(S.ej.x),y-4],[X(S.ej.x)+7,y-10],[X(S.ej.x),y-7]],'#6fe0a6');
-  for(const s of S.spots){if(s.kind==='gizem'&&s.lvl===1||s.kind==='egg'&&s.lvl===2||s.kind==='tower'&&s.lvl===5)disc(g,X(s.x),y-6,3.2,s.kind==='gizem'?'#c9a6f0':'#59b98a');if(s.kind==='lake')pth(g,c=>c.ellipse(X(s.x),y+1,5.5,2.6,0,0,TAU),'#58b8d8');if(s.kind==='peri'&&(s.lvl===2||s.lvl===5)||s.kind==='tower'&&s.lvl===4){if(s.kind==='peri'&&s.lvl===5)disc(g,X(s.x),y-6,5.5+sin(clock*8)*1.5,'#e2463e');disc(g,X(s.x),y-6,3.4,'#bfe8f2');disc(g,X(s.x),y-6,1.5,'#3f9a94')}}
+  for(const s of S.spots){if(s.kind==='gizem'&&s.lvl===1||s.kind==='egg'&&s.lvl===2||s.kind==='tower'&&s.lvl===5)disc(g,X(s.x),y-6,3.2,s.kind==='gizem'?'#c9a6f0':'#59b98a');if(s.kind==='lake')pth(g,c=>c.ellipse(X(s.x),y+1,5.5,2.6,0,0,TAU),'#58b8d8');if(s.kind==='sunak'){disc(g,X(s.x),y-5,4.6,s.lvl?'#f6c65a':'#8b968a');disc(g,X(s.x)-1.2,y-5.8,2.9,'#2a2030')}if(s.kind==='peri'&&(s.lvl===2||s.lvl===5)||s.kind==='tower'&&s.lvl===4){if(s.kind==='peri'&&s.lvl===5)disc(g,X(s.x),y-6,5.5+sin(clock*8)*1.5,'#e2463e');disc(g,X(s.x),y-6,3.4,'#bfe8f2');disc(g,X(s.x),y-6,1.5,'#3f9a94')}}
   for(const s of S.spots)if(s.kind==='big'){rect(g,X(s.x)-1,y-3,2,6,'#e4d6c4');disc(g,X(s.x),y-5,4,'#e07a84')}
   for(const u of S.units){if(u.job==='n')disc(g,X(u.x),y,2.4,'#d9c6b4');if(u.job==='d'){rect(g,X(u.x)-2.5,y-6,5,9,'#c93a2b');rect(g,X(u.x)-1.5,y-9,3,3,'#f3e0b8')}}
   for(const f of S.foes)disc(g,X(f.x),y,f.type===3?6.5:2.8,f.type===3?'#8a5cf0':'#b9a2ff');
@@ -3712,7 +3829,7 @@ function start(d){
 }
 cv.tabIndex=-1;cv.style.outline='none';
 const hot=window.claude?.hot;hot?.snapshot?.(()=>role==='guest'||TEST?{}:mode==='play'||mode==='pause'||mode==='won'?S:{});
-window.oyun={yonu,otla,tasta,disari,yuru,bas,beast,SLINES,ç,çY,RU,dilSec,label,goal,NLINES,NSOHBET,WLINES,CURSE,LCURSE,DLINES,get bubs(){return bubs},NET,K2,gather,keyframe,get role(){return role},get near(){return near},get near2(){return near2},leave,save,peri,carries,homing,label,rest,egg,hasEgg,weakest,wizard,PARCA,yeniParca,olcu,sahne,get muz(){return muz},kemikYer,okTip,OKCU,dev,devOk,golgeOl,YUM,lokma,miners,devSes,balyoz,adim,DLINES,field,get ses(){return ac?ac.state:'yok'},get S(){return S},set S(v){S=v},K,step,play,fresh,draw,cost,set mode(v){mode=v},get mode(){return mode},set cam(v){cam=v},outer,isNight,climb,loud,dens,raiders,redLeft,troops,sealed,walled,lambDays,plant,treesLeft,yaylas,besieged,five,cn,razed,cpos,caveDown,left,nextRealm,foe,nightfall,realm,weakSide,hidden,mercs,leader,decor,owner};
+window.oyun={sunak,bereket,bosKoylu,SUNL,yonu,otla,tasta,disari,yuru,bas,beast,SLINES,ç,çY,RU,dilSec,label,goal,NLINES,NSOHBET,WLINES,CURSE,LCURSE,DLINES,get bubs(){return bubs},NET,K2,gather,keyframe,get role(){return role},get near(){return near},get near2(){return near2},leave,save,peri,carries,homing,label,rest,egg,hasEgg,weakest,wizard,PARCA,yeniParca,olcu,sahne,get muz(){return muz},kemikYer,okTip,OKCU,dev,devOk,golgeOl,YUM,lokma,miners,devSes,balyoz,adim,DLINES,field,get ses(){return ac?ac.state:'yok'},get S(){return S},set S(v){S=v},K,step,play,fresh,draw,cost,set mode(v){mode=v},get mode(){return mode},set cam(v){cam=v},outer,isNight,climb,loud,dens,raiders,redLeft,troops,sealed,walled,lambDays,plant,treesLeft,yaylas,besieged,five,cn,razed,cpos,caveDown,left,nextRealm,foe,nightfall,realm,weakSide,hidden,mercs,leader,decor,owner};
 // dil: seçilen saklanır; ilk açılışta tarayıcı Rusçaysa Rusça gelir
 new MutationObserver(L=>{if(dil!=='tr')for(const m of L)if(m.type==='characterData')çDugum(m.target);else for(const n of m.addedNodes)çDugum(n)}).observe(document.body,{childList:true,characterData:true,subtree:true});
 for(const b of document.querySelectorAll('#dil button'))b.onclick=()=>dilSec(b.dataset.d,1);
