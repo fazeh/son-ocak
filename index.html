@@ -1460,9 +1460,10 @@ function shatter(){ // can bitti: kubbe sabaha dek açılamaz
 }
 // own=0: ocak, kubbe ve güneş yakar; bu bizim vuruşumuz sayılmaz
 function hurtFoe(f,n,dip,own=1){if(under(f)&&!dip)return;if(own)f.vur=1;f.hp-=n;if(f.hp<=0&&!f.dead){f.dead=1;S.st.kill++;spill(f);if(f.type===3)bossDead(f);burst(f.x,f.y-14,14,'#3a2f52');burst(f.x,f.y-14,4,'#bff7e0');}}
-function foe(side,type,raid=0){const h=(1+S.day*.02)*(1+.08*(realm()-1))*1.02**(razed(-1)+razed(1)); // can artışı: günde %2, diyarda %8, yıkılan kovukta %2
+function foe(side,type,raid=0){const h=(1+S.day*.02)*(1+.08*(realm()-1))*portal(); // can artışı: günde %2, diyarda %8, yıkılan kovukta %1,7
   if(type===3){const hp=840*(1+.4*(realm()-1));S.foes.push({id:S.id++,side,type,raid:0,x:side*(cpos(side)-10),y:0,hp,max:hp,cd:1,ph:0,hit:0});snd('roar');say('Son dalga','Dev Gölge '+(side<0?'batıdan':'doğudan')+' geliyor!');return}
   S.foes.push({id:S.id++,side,type,raid,x:side*(cpos(side)-10),y:0,hp:[3,17,4,0,7,30,0,28,9][type]*(type===7?Math.min(h,2.2):h),cd:.5,ph:R()*9,hit:0})}
+const portal=()=>1.017**(razed(-1)+razed(1)); // yıkılan her kovuk gelenlerin sayısını ve canını %1,7 artırır
 const redLeft=()=>S.q.length+S.foes.filter(f=>!f.raid&&!f.dead&&f.type!==3).length; // Dev Gölge ayrı sayılır
 function nightfall(){
   S.hold=0;
@@ -1470,7 +1471,7 @@ function nightfall(){
   const n=S.day+Math.min(S.day,2*(realm()-1)),k=redMoon()?Math.min(1.6,1.36+S.day*.012):1, // kanlı ay günler geçtikçe sertleşir
     erk=realm()<2||redMoon()?1:1+.35*cl(S.day/4,0,1)*cl((20-S.day)/8,0,1);S.q=[]; // erk: sonraki diyarların ilk günleri boş geçmesin
   for(const d of[-1,1]){
-    if(S.cave[sk(d)]<=0||rest())continue;const m=k*erk*(1+.8*(n-1))/n*(S.cave[sk(-d)]<=0?1.2:1)*(1+.08*(cn(d)-1))*(besieged(d)?.65:1),T=22;
+    if(S.cave[sk(d)]<=0||rest())continue;const m=k*erk*portal()*(1+.8*(n-1))/n*(S.cave[sk(-d)]<=0?1.2:1)*(1+.08*(cn(d)-1))*(besieged(d)?.65:1),T=22;
     const sj=S.day<(realm()<2?12:5)?0:Math.max(1,Math.round((n-6)/9*m/k)),e=S.day<11?0:Math.max(1,Math.round((n-3)/5*m)),z=S.day<21?0:Math.max(1,Math.round((S.day-14)/9*m*.7)),a=Math.max(1,Math.round((n<3?n:n*1.35-1)*m)-e-z*3-sj*2),b=n<4?0:Math.round((n-2)/2.6*m),c=n<6?0:Math.round((n-4)/2.5*m);
     for(let i=0;i<a;i++)S.q.push({at:R()*T,side:d,type:0});
     for(let i=0;i<e;i++)S.q.push({at:5+R()*T,side:d,type:4}); // lağımcılar küçük gölgelerin yerine gelir, toplam artmaz
@@ -3829,7 +3830,7 @@ function start(d){
 }
 cv.tabIndex=-1;cv.style.outline='none';
 const hot=window.claude?.hot;hot?.snapshot?.(()=>role==='guest'||TEST?{}:mode==='play'||mode==='pause'||mode==='won'?S:{});
-window.oyun={sunak,bereket,bosKoylu,SUNL,yonu,otla,tasta,disari,yuru,bas,beast,SLINES,ç,çY,RU,dilSec,label,goal,NLINES,NSOHBET,WLINES,CURSE,LCURSE,DLINES,get bubs(){return bubs},NET,K2,gather,keyframe,get role(){return role},get near(){return near},get near2(){return near2},leave,save,peri,carries,homing,label,rest,egg,hasEgg,weakest,wizard,PARCA,yeniParca,olcu,sahne,get muz(){return muz},kemikYer,okTip,OKCU,dev,devOk,golgeOl,YUM,lokma,miners,devSes,balyoz,adim,DLINES,field,get ses(){return ac?ac.state:'yok'},get S(){return S},set S(v){S=v},K,step,play,fresh,draw,cost,set mode(v){mode=v},get mode(){return mode},set cam(v){cam=v},outer,isNight,climb,loud,dens,raiders,redLeft,troops,sealed,walled,lambDays,plant,treesLeft,yaylas,besieged,five,cn,razed,cpos,caveDown,left,nextRealm,foe,nightfall,realm,weakSide,hidden,mercs,leader,decor,owner};
+window.oyun={portal,sunak,bereket,bosKoylu,SUNL,yonu,otla,tasta,disari,yuru,bas,beast,SLINES,ç,çY,RU,dilSec,label,goal,NLINES,NSOHBET,WLINES,CURSE,LCURSE,DLINES,get bubs(){return bubs},NET,K2,gather,keyframe,get role(){return role},get near(){return near},get near2(){return near2},leave,save,peri,carries,homing,label,rest,egg,hasEgg,weakest,wizard,PARCA,yeniParca,olcu,sahne,get muz(){return muz},kemikYer,okTip,OKCU,dev,devOk,golgeOl,YUM,lokma,miners,devSes,balyoz,adim,DLINES,field,get ses(){return ac?ac.state:'yok'},get S(){return S},set S(v){S=v},K,step,play,fresh,draw,cost,set mode(v){mode=v},get mode(){return mode},set cam(v){cam=v},outer,isNight,climb,loud,dens,raiders,redLeft,troops,sealed,walled,lambDays,plant,treesLeft,yaylas,besieged,five,cn,razed,cpos,caveDown,left,nextRealm,foe,nightfall,realm,weakSide,hidden,mercs,leader,decor,owner};
 // dil: seçilen saklanır; ilk açılışta tarayıcı Rusçaysa Rusça gelir
 new MutationObserver(L=>{if(dil!=='tr')for(const m of L)if(m.type==='characterData')çDugum(m.target);else for(const n of m.addedNodes)çDugum(n)}).observe(document.body,{childList:true,characterData:true,subtree:true});
 for(const b of document.querySelectorAll('#dil button'))b.onclick=()=>dilSec(b.dataset.d,1);
