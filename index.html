@@ -294,7 +294,7 @@ function lake(s){
   if(!s.spots.some(q=>q.kind==='peri'))s.spots.push({id:s.id++,kind:'peri',x:s.spots.find(q=>q.kind==='lake').x,lvl:0,paid:0,order:0,prog:0,hp:0});
 }
 // bereket sunağı: yalnız ikinci diyarda, kovuğu az olan yanda son kovuğun da ötesinde. Harita o yanda uzar (S.sun: yönü)
-const SUNX=560,SUNE=950,SUNP=6,SUNK=4,BRKT=.5; // uzaklık, haritanın yeni kenarı, köylü başına altın, gereken köylü, tarlaya ek verim
+const SUNX=560,SUNE=950,SUNP=6,SUNK=4,BRKT=.35; // uzaklık, haritanın yeni kenarı, köylü başına altın, gereken köylü, tarlaya ek verim
 function sunakKur(s){
   if(s.realm!==2){s.spots=s.spots.filter(q=>q.kind!=='sunak');s.sun=0;return}
   if(s.spots.some(q=>q.kind==='sunak'))return;
