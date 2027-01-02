@@ -2632,14 +2632,10 @@ function sakizAt(f){
   g.restore();g.restore();
   sakizKolCiz(f,0,c);
 }
-function sakizGoz(f){ // karanlıkta da seçilen ince teller ve gözler
+function sakizGoz(f){ // karanlıkta da seçilen göz
   const{D,t,by,ln}=sakizP(f);g.save();g.translate(f.x,by);g.scale(D,1);g.translate(0,-28);g.rotate(ln*.32);g.translate(0,28);
-  g.globalAlpha=.42;for(const[a,b,c,d]of SKT)line(g,[[a,b],[c,d]],.5,'#b9b3cc');
-  g.globalAlpha=.26;for(let i=0;i<9;i++){const a=2.2+i*.24+sin(t*.9+i)*.08,L=34+hash(i+3)*34;line(g,[[-6+i,-56+i*3],[-6+i+Math.cos(a)*L,-56+i*3+sin(a)*L*.7]],.45,'#b9b3cc')}
-  for(let i=0;i<3;i++)line(g,[[9,-64+i*9],[34+i*7,-72+i*17+sin(t+i)*3]],.45,'#b9b3cc');
-  g.globalAlpha=1;const q=g.createRadialGradient(9,-66,.4,9,-66,9);q.addColorStop(0,'rgba(191,247,224,.5)');q.addColorStop(1,'rgba(191,247,224,0)');g.fillStyle=q;g.fillRect(0,-75,18,18);poly(g,[[6.6,-67.4],[11.6,-66],[7.4,-65.2]],'#d8fff0');
+  const q=g.createRadialGradient(9,-66,.4,9,-66,9);q.addColorStop(0,'rgba(191,247,224,.5)');q.addColorStop(1,'rgba(191,247,224,0)');g.fillStyle=q;g.fillRect(0,-75,18,18);poly(g,[[6.6,-67.4],[11.6,-66],[7.4,-65.2]],'#d8fff0');
   g.restore();
-  g.globalAlpha=.4;for(const o of[0,1]){const{P,ger}=sakizKol(f,o);if(ger)line(g,P.map(([x,y])=>[x,y-1]),.8,'#b9b3cc')}g.globalAlpha=1;
 }
 // orman devi (tür 1): kambur, yosunlu omuzlar, bele inen yele, dal gibi boynuzlar. Bacaklar gidilen yola göre adım atar
 const yol2=(L,z)=>{const q=new Path2D();for(const P of L){P.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));if(z)q.closePath()}return q},
