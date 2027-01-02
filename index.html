@@ -566,6 +566,7 @@ function voice(n){
   else if(n==='roar'){tone(82,1.7,'sawtooth',.13,36);tone(123,1.3,'sawtooth',.06,48,.1);tone(58,1.9,'sine',.2,30)}
   else if(n==='sicra'){tone(130,.35,'sawtooth',.07,60);tone(260,.5,'triangle',.07,620)}
   else if(n==='dil'){tone(900,.1,'square',.05,240);tone(300,.16,'sine',.12,90)}
+  else if(n==='ciglik'){tone(980,.42,'sine',.09,1480);tone(1470,.5,'triangle',.045,840,.3)}
   else if(n==='uzan'){tone(70,1,'sawtooth',.05,190);tone(105,1,'triangle',.08,280)}
   else if(n==='sakiz'){tone(150,1.8,'sawtooth',.045,520);tone(75,1.8,'triangle',.12,240);for(let i=0;i<5;i++)tone(210+i*50,.12,'sine',.05,150+i*50,.15+i*.3)}
   else if(n==='sap'){tone(760,.09,'square',.07,110);tone(120,.25,'sine',.22,46)}
@@ -710,6 +711,10 @@ function music(dt){
 /* ---------- dil: oyunun içi Türkçe kalır, ekrana çıkan her yazı seçilen dile çevrilir; iki oyuncu ayrı dilde oynayabilir ---------- */
 const sy=(n,a,b,c)=>{n=ab(n)%100;const k=n%10;return n>4&&n<21||k>4||!k?c:k===1?a:b}; // Rusça sayı çekimi
 const RU={
+'Göl perisi kaçırılıyor':'Фею похищают','Batıda bir gölge onu kovuğa götürüyor. Yetişirsen bırakır.':'На западе тень тащит её в логово. Догони — и бросит.','Doğuda bir gölge onu kovuğa götürüyor. Yetişirsen bırakır.':'На востоке тень тащит её в логово. Догони — и бросит.',
+'Göl perisi kurtuldu':'Фея спасена','Biraz dinlenip kalenin ortasına yürüyecek.':'Отдохнёт и пойдёт в центр крепости.','Göl perisi kovuğa götürüldü':'Фею утащили в логово','Elinden kurtulup gölüne döner. 30 altınla yeniden çağırabilirsin.':'Она вырвется и вернётся в озеро. Позвать снова — 30 золотых.',
+'Göl perisi batıda kaçırılıyor! Gölgeye yetişirsen bırakır.':'Фею похищают на западе! Догони тень — и она её бросит.','Göl perisi doğuda kaçırılıyor! Gölgeye yetişirsen bırakır.':'Фею похищают на востоке! Догони тень — и она её бросит.',
+'İmdaaat!':'Спасииите!','Bırak beni, pis gölge!':'Пусти, тень поганая!','Kralım, kurtar beni!':'Король, спаси меня!','Saçımı çekme, öküz!':'За волосы не тяни, бык!',
 'Dev Gölge ölmeden sabah olmayacak. Hepiniz ona vurun!':'Пока жива Великая Тень, утро не наступит. Бейте её все!','Dev Gölge batıdan geliyor! O ölmeden sabah olmaz.':'Великая Тень идёт с запада! Пока она жива, утра не будет.','Dev Gölge doğudan geliyor! O ölmeden sabah olmaz.':'Великая Тень идёт с востока! Пока она жива, утра не будет.',
 'Son dalgayla birlikte batıdan gelecek. O ölmeden sabah olmaz.':'Придёт с последней волной с запада. Пока она жива, утра не будет.','Son dalgayla birlikte doğudan gelecek. O ölmeden sabah olmaz.':'Придёт с последней волной с востока. Пока она жива, утра не будет.',
 'Karnı doydu':'Наелся','Yarım dakika boyunca dörtnalda yarı nefes harcar.':'Полминуты галоп отнимает вдвое меньше сил.',
@@ -804,6 +809,7 @@ function goal(){
   const P=me();  const key=touch?'Altın düğmesine bas':'Boşluk tuşuna bas',n=j=>S.units.filter(u=>u.job===j).length,sp=k=>S.spots.filter(s=>s.kind===k),f=S.fire.lvl;
   const v=n('v'),a=n('a'),b=n('b'),yan=S.bside<0?'batıdan':'doğudan';
   if(S.boss===3)return'Bu diyar kurtuldu. Duraklat menüsünden sonraki diyara geçebilirsin.';
+  {const q=peri();if(q&&q.lvl===5)return q.x<0?'Göl perisi batıda kaçırılıyor! Gölgeye yetişirsen bırakır.':'Göl perisi doğuda kaçırılıyor! Gölgeye yetişirsen bırakır.'}
   if(S.boss===2&&!P.tree)return S.hold?'Dev Gölge ölmeden sabah olmayacak. Hepiniz ona vurun!':'Dev Gölge '+yan+' geliyor! O ölmeden sabah olmaz.';
   if(S.boss===1&&!isNight()&&S.tod<DUSK)return'Bu gece Dev Gölge '+yan+' gelecek. O yanın surlarını onar, gülle doldur, kubbeyi hazırla.';
   if(redMoon()&&isNight()&&!P.tree&&(S.hold||S.dome!==2))return'Kanlı gece: son gölge dağılmadan sabah olmaz. Kalan gölge: '+redLeft()+'.';
@@ -1245,15 +1251,24 @@ function grab(f){
     if(k>=0){f.home=1;f.loot={k:'s',y:y.id,g:y.flock[k].g};y.flock.splice(k,1);y.thief--;say('Koyun kaçırıldı',(f.x<0?'Batıda':'Doğuda')+' bir gölge koyunla kovuğa kaçıyor.');snd('sheep',f.x);return 1}}
   return 0;
 }
+// yerdeki periyi de kaçırırlar: yakınındaki küçük gölge ona yönelir, omzuna atıp kovuğa koşar. Ölürse ya da atlı yetişirse bırakır
+const PLINES=['İmdaaat!','Bırak beni, pis gölge!','Kralım, kurtar beni!','Saçımı çekme, öküz!'];
+function periKap(f,v,dt){
+  const q=peri();if(f.type||f.raid||!q||q.lvl!==2||q.paid>0||q.full>0)return 0;const g=q.x-f.x;
+  if(ab(g)>230||walled(q.x,f.x)||inDome(q.x))return 0;
+  if(ab(g)>13){f.look=sg(g);f.x+=f.look*Math.min(ab(g),v*1.2*dt);return 1}
+  q.lvl=5;q.go=0;f.home=1;f.loot={k:'p'};f.vur=0;f.cig=4.5;say('Göl perisi kaçırılıyor',(f.x<0?'Batıda':'Doğuda')+' bir gölge onu kovuğa götürüyor. Yetişirsen bırakır.');snd('ciglik',f.x);talk(f,PLINES,'ciglik',1.4,100);return 1}
 function spill(f){ // ganimeti bırakır; altını yalnız bizden darbe yediyse düşürür
-  const l=f.loot;if(!l)return;if(l.k==='g'&&!f.vur){if(f.dead){S.st.stolen+=l.n;f.loot=0}return}f.loot=0;
+  const l=f.loot;if(!l)return;if(l.k==='p'){f.loot=0;const q=peri();if(q&&q.lvl===5){q.lvl=2;q.x=f.x;q.wt=PBEK;say('Göl perisi kurtuldu','Biraz dinlenip kalenin ortasına yürüyecek.');snd('peri',f.x);burst(f.x,-20,14,'#bfe8f2')}return}
+  if(l.k==='g'&&!f.vur){if(f.dead){S.st.stolen+=l.n;f.loot=0}return}f.loot=0;
   if(l.k==='g')for(let i=0;i<l.n;i++)drop(f.x+(R()-.5)*20);
   else{const y=spot(l.y);if(y&&y.flock){y.flock.push({...sheep(y,f.x),g:l.g});say('Koyun kurtuldu','Yaylaya dönüyor.');snd('sheep',f.x)}}
 }
 function runHome(f,dt){
   f.look=f.side;f.x+=f.side*(ab(f.x)>1700?130:74)*dt;
-  if(f.loot&&(f.vur||f.loot.k==='s')&&closeP(f.x,26,P=>P.inv<=0&&!hidden(P))){spill(f);snd('hit',f.x);burst(f.x,-20,10,'#5a4a78')} // atlı yetişirse bırakır
-  if(ab(f.x)>=cpos(f.side)){if(f.loot&&f.loot.k==='g')S.st.stolen+=f.loot.n;f.dead=1}
+  if(f.loot&&f.loot.k==='p'&&(f.cig-=dt)<=0){f.cig=4.5+R()*2;talk(f,PLINES,'ciglik',1.4,100)}
+  if(f.loot&&(f.vur||f.loot.k!=='g')&&closeP(f.x,26,P=>P.inv<=0&&!hidden(P))){spill(f);snd('hit',f.x);burst(f.x,-20,10,'#5a4a78')} // atlı yetişirse bırakır
+  if(ab(f.x)>=cpos(f.side)){if(f.loot&&f.loot.k==='g')S.st.stolen+=f.loot.n;if(f.loot&&f.loot.k==='p'){const q=peri(),g=S.spots.find(s=>s.kind==='lake');f.loot=0;if(q&&g){q.lvl=0;q.x=g.x;q.by='';g.paid=0;say('Göl perisi kovuğa götürüldü','Elinden kurtulup gölüne döner. '+GOL+' altınla yeniden çağırabilirsin.');snd('hurt')}}f.dead=1}
 }
 // lağımcı (tür 4): köstebek gibi surun dibinde toprağa dalar, DIG saniyede altından geçip içeride çıkar; tünelin ortasındayken vurulamaz
 const DIG=2,under=f=>f.type===4&&f.cs?f.dn>.2:f.dig>DIG*.18&&f.dig<DIG*.82;
@@ -1352,6 +1367,7 @@ function stepFoe(f,dt){
   const d=sg(f.x)||f.side,far=ab(f.x),night=isNight();f.cd-=dt;f.ph+=dt;f.hit-=dt;
   if(f.type===3)return bossStep(f,dt,d,far);
   if(f.type===2)f.y=-58-sin(f.ph*3)*9;
+  if(f.loot&&f.loot.k==='p')return runHome(f,dt); // gün doğsa da bırakmaz
   if(f.raid?far<cpos(f.side)-520:!night){f.dig=f.cs=0;f.look=f.side;if(f.type===4||f.type===8)f.y=f.dn=0;f.x+=f.side*150*dt;if(ab(f.x)>=cpos(f.side)||S.cave[sk(f.side)]<=0)f.dead=1;return}
   if(f.type===6)return golgeDev(f,dt,d,far);
   if(f.type===4&&f.cs)return mineRaid(f,dt);
@@ -1367,6 +1383,7 @@ function stepFoe(f,dt){
   if(f.type===5){for(const P of PS())if(!hidden(P)&&ab(P.x-f.x)<30)hitPlayer(f,P);if(bullStep(f,dt,d,far))return}
   if(f.type!==2){const m=S.units.find(u=>(u.job==='m'||u.job==='d')&&ab(u.x-f.x)<(u.job==='d'?34:22)&&!walled(u.x,f.x));if(m){f.look=sg(m.x-f.x)||1;if(f.cd<=0){f.cd=f.type?1.4:1;f.hit=.2;hitMerc(m,f.type?2:1)}return}}
   for(const P of PS())if(!hidden(P)&&ab(P.x-f.x)<(f.type===1?26:19))hitPlayer(f,P);
+  if(periKap(f,v,dt))return;
   // sur dışında gördüğü en yakın biniciyi bir süre kovalar
   if(!f.raid&&f.type<4){const o=outer(d)+20,P=far>o&&closeP(f.x,200,P=>!hidden(P)&&!inDome(P.x)&&sg(P.x)===d&&ab(P.x)>o&&ab(P.x-f.x)<(P.mount==='geyik'?105:200));
     if(P&&(f.ch=f.ch??9)>0){const g=P.x-f.x;f.ch-=dt;f.look=sg(g)||1;f.x+=f.look*Math.min(ab(g),Math.min(v*1.25,110)*dt);return}}
@@ -1523,6 +1540,7 @@ function bolt(x,x2,y2){const P=[];for(let i=0;i<=7;i++){const k=i/7;P.push([mix(
 const PBEK=5,PYER=-38;
 function periStep(dt,duo){
   const q=peri();if(!q)return;const P=q.by==='p2'?duo&&S.p2:S.p;
+  if(q.lvl===5){const f=S.foes.find(f=>!f.dead&&f.loot&&f.loot.k==='p');if(f)q.x=f.x;else q.lvl=2} // taşıyan kalmadıysa düştüğü yerde
   if(q.lvl!==2){q.wt=PBEK;q.go=0}
   else if(!(q.paid>0||q.full>0)){const d=PYER-q.x;if(ab(d)<2)q.go=0;else if((q.wt=(q.wt??PBEK)-dt)<=0){q.go=sg(d);q.x+=q.go*Math.min(ab(d),pace(q.x)*dt)}}
   else q.go=0;
@@ -1732,7 +1750,7 @@ function evt(e,x){if(!live())return;if(x!=null&&ab(x-S.p2.x)>1300)return;if(NET.
 const n36=(n,w)=>cl(Math.round(n)||0,0,36**w-1).toString(36).padStart(w,'0'),x36=x=>n36((x+6000)*3,3),r2=v=>typeof v==='number'?Math.round(v*100)/100:v;
 function unitBits(u){
   return JOBS.indexOf(u.job)|(u.dir>0?8:0)|(u.mv?16:0)|(u.fr?32:0)|((u.up||0)&3)<<6|(u.gun?256:0)|(u.work?512:0)|(u.purse>0?1024:0)|(u.cd<.4?2048:0)|(u.inv>0?4096:0)|((u.rd||0)&3)<<13|(u.rd&&u.ar>0?Math.min(3,u.ar):0)<<15|(u.side>0?131072:0)|(u.tower?262144:0)|(u.lead?524288:0)|(u.heal?1048576:0)|(u.flee?2097152:0)|(u.atk>0?4194304:0)|Math.round((u.dep||0)*3)<<23}
-const foeBits=f=>(f.type&3)|(f.type&4?1024:0)|(f.type&8?16384:0)|(f.dig>0?2048:0)|(f.cs||0)<<12|(f.hit>0?4:0)|(f.home?8:0)|(f.loot?f.loot.k==='s'?32:16:0)|((f.look||0)+1)<<6|(f.raid?256:0)|(f.side>0?512:0);
+const foeBits=f=>(f.type&3)|(f.type&4?1024:0)|(f.type&8?16384:0)|(f.dig>0?2048:0)|(f.cs||0)<<12|(f.hit>0?4:0)|(f.home?8:0)|(f.loot?f.loot.k==='p'?48:f.loot.k==='s'?32:16:0)|((f.look||0)+1)<<6|(f.raid?256:0)|(f.side>0?512:0);
 const HIDE=new Set(['id','z','who','pb','idle','thief','sday','gv','sh','flock','kick','fade','full','em','fin','zt','mday','wt','gx']);
 function headOf(){const L=leader();return{day:S.day,fire:{lvl:S.fire.lvl,hp:Math.ceil(S.fire.hp)},shelf:S.shelf,cave:{l:Math.ceil(S.cave.l),r:Math.ceil(S.cave.r)},cn:S.cn,fell:S.fell,raid:S.raid,boss:S.boss||0,bside:S.bside||0,
   dome:S.dome||0,dhp:Math.ceil(S.dhp||0),dl:S.dl||0,dr:S.dr||0,st:S.st,hold:S.hold||0,mside:S.mside||0,mus:S.mus?{go:S.mus.go?1:0}:null,realm:realm(),won:S.won||0,rday:S.rday||0,ql:S.q.length,ln:L?L.name:''}}
@@ -1835,7 +1853,7 @@ function apply(W,op,now,init){
       glideTo(u,x,now);u.job=JOBS[b&7]||'v';u.dir=b&8?1:-1;u.mv=b&16?1:0;u.fr=b&32?1:0;u.up=b>>6&3;u.gun=b&256?1:0;if(b&512&&!u.work&&u.job==='d')u.yum=YUM;u.work=b&512?1:0;u.purse=b&1024?1:0;u.cd=b&2048?0:1;u.inv=b&4096?1:0;u.rd=b>>13&3;u.ar=b>>15&3;u.side=b&131072?1:-1;u.tower=b&262144?1:0;
       u.lead=b&524288?1:0;u.heal=b&1048576?1:0;u.flee=b&2097152?1:0;if(b&4194304&&!(u.atk>0))u.atk=.25;u.nd=(b>>23&3)/3;if(u.lead)u.name=T.ln||'';if(u.job==='b'&&u.nd>.9){const m=T.spots.find(s=>s.kind==='mine'&&ab(s.x-x)<90);u.mine=m?m.id:0}else u.mine=0}break;
   case'f':for(let i=0;i+10<=op[1].length;i+=10){const t=op[1],id=parseInt(t.slice(i,i+4),36),x=parseInt(t.slice(i+4,i+7),36)/3-6000,b=parseInt(t.slice(i+7,i+10),36);let f=M.f.get(id);if(!f){f={id,x,y:0,ph:R()*9,hp:1,max:1,cd:1};M.f.set(id,f);T.foes.push(f)}
-      glideTo(f,x,now);f.type=b&3|(b&1024?4:0)|(b&16384?8:0);if(f.type===6&&b>>12&3&&!f.cs)f.atk=.25;if(f.cs!==(b>>12&3))f.ct=0;f.cs=b>>12&3;if(b&2048){if(!(f.dig>0)){f.dig=.001;f.sx=x;f.ex=x-(sg(x)||1)*66}}else if(f.dig>0){f.dig=0;tun.push({a:f.sx,b:f.ex,l:5})}f.hit=b&4?.2:0;f.home=b&8?1:0;f.loot=b&48?b&32?{k:'s',g:1}:{k:'g',n:2}:0;f.look=(b>>6&3)-1;f.raid=b&256?1:0;f.side=b&512?1:-1}break;
+      glideTo(f,x,now);f.type=b&3|(b&1024?4:0)|(b&16384?8:0);if(f.type===6&&b>>12&3&&!f.cs)f.atk=.25;if(f.cs!==(b>>12&3))f.ct=0;f.cs=b>>12&3;if(b&2048){if(!(f.dig>0)){f.dig=.001;f.sx=x;f.ex=x-(sg(x)||1)*66}}else if(f.dig>0){f.dig=0;tun.push({a:f.sx,b:f.ex,l:5})}f.hit=b&4?.2:0;f.home=b&8?1:0;f.loot=b&48?(b&48)===48?{k:'p'}:b&32?{k:'s',g:1}:{k:'g',n:2}:0;f.look=(b>>6&3)-1;f.raid=b&256?1:0;f.side=b&512?1:-1}break;
   case'j':{const D=T.ej||(T.ej={x:op[1],y:op[2],br:0,vx:0});glideTo(D,op[1],now);D.ny=op[2];D.dir=op[3];D.st=op[4];D.on=op[5];D.n=op[6];break}
   case'v':{const f=M.f.get(op[1]);if(f){if(f.type===8)f.jh=op[2];else f.tu=op[2];f.gx=op[3]}break}
   case'U':for(const id of op[1])M.u.delete(id);T.units=T.units.filter(u=>M.u.has(u.id));break;
@@ -3251,6 +3269,7 @@ function sheepAt(k){
 }
 function lootAt(f){
   const y=-25+sin(f.ph*9)*1.5,l=f.loot;
+  if(l.k==='p'){const D=f.look||f.side;g.save();g.translate(f.x-D*17,-37-ab(sin(f.wk||0))*2);g.scale(D,1);g.rotate(1.32+sin(clock*11)*.09);g.scale(.82,.82);periAt(0,0,1,{mv:1});g.restore();return}
   if(l.k==='s'){g.save();g.translate(f.x-f.side*3,y);sheepAt({x:0,dir:f.side,g:.8*l.g,mv:1,wait:0});g.restore()}
   else for(let i=0;i<Math.min(3,l.n);i++){disc(g,f.x+(i-1)*7.6,y-(i%2)*5,5.4,'#a8641c');disc(g,f.x+(i-1)*7.6,y-(i%2)*5-.7,4.6,'#f0b444')}
 }
@@ -3582,7 +3601,7 @@ function draw(){
     sx.setTransform(1,0,0,1,0,0);sx.globalCompositeOperation='source-over';sx.clearRect(0,0,shade.width,shade.height);sx.fillStyle=redMoon()?`rgba(28,6,22,${dk*.6})`:`rgba(7,12,32,${dk*.6})`;sx.fillRect(0,0,shade.width,shade.height);sx.globalCompositeOperation='destination-out';
     const Ls=[[0,-30,170+S.fire.lvl*45],...PS().map(P=>P.tree?[P.x+(P.ox||0)*P.climb,DECK*P.climb-20,110]:[P.x+P.dir*16,-60,115]),...[-1,1].flatMap(d=>camps(d).map(h=>isYayla(d*h)?[d*h-36,-26,85]:[d*h+21,-10,100]))];
     if(S.fire.lvl>5)Ls.push([TWX,-270,S.dome?190:120]);
-    for(const s of S.spots){if(s.kind==='wall'&&s.lvl)Ls.push([s.x-sg(s.x)*22,-36,95]);if(s.kind==='tower'&&s.lvl)Ls.push([s.x,-80,75]);if(s.kind==='mine'&&s.lvl)Ls.push([s.x-21,36,85]);if(s.kind==='yayla'&&s.lvl)Ls.push([s.x+sg(s.x)*30,-16,110]);if(s.kind==='den')Ls.push([s.x,-34,95]);if(s.kind==='lake')Ls.push([s.x,-14,130]);if(s.kind==='farm'&&s.lvl>1){const F=field(s);Ls.push([F.x-sg(s.x)*(F.w/2-30),-50,95])}if(s.kind==='peri'&&(s.lvl===2||s.lvl===4))Ls.push([s.x,-28,85]);if(s.kind==='raid'&&S.raid[sk(s.x)])Ls.push([s.x,-50,110]);if(s.kind==='big'&&!PS().some(P=>P.tree===s.id))Ls.push([s.x+10,DECK-26,95])}
+    for(const s of S.spots){if(s.kind==='wall'&&s.lvl)Ls.push([s.x-sg(s.x)*22,-36,95]);if(s.kind==='tower'&&s.lvl)Ls.push([s.x,-80,75]);if(s.kind==='mine'&&s.lvl)Ls.push([s.x-21,36,85]);if(s.kind==='yayla'&&s.lvl)Ls.push([s.x+sg(s.x)*30,-16,110]);if(s.kind==='den')Ls.push([s.x,-34,95]);if(s.kind==='lake')Ls.push([s.x,-14,130]);if(s.kind==='farm'&&s.lvl>1){const F=field(s);Ls.push([F.x-sg(s.x)*(F.w/2-30),-50,95])}if(s.kind==='peri'&&(s.lvl===2||s.lvl>3))Ls.push([s.x,-28,85]);if(s.kind==='raid'&&S.raid[sk(s.x)])Ls.push([s.x,-50,110]);if(s.kind==='big'&&!PS().some(P=>P.tree===s.id))Ls.push([s.x+10,DECK-26,95])}
     if(S.ej&&S.ej.st)Ls.push([S.ej.x,S.ej.y,S.ej.br>0?230:150]);if(S.ej&&S.ej.br>0)Ls.push([S.ej.x+S.ej.dir*104,-20,190]);for(const s of S.spots)if(s.kind==='gizem'&&s.lvl===1||s.kind==='egg'&&s.lvl===2)Ls.push([s.x,-24,100]);
     {const d=raidSide();if(d&&besieged(d))Ls.push([d*(cpos(d)-225),-14,190])}
     const on=Ls.filter(l=>l[0]>L-150&&l[0]<Rr+150);
@@ -3628,7 +3647,7 @@ function overlay(ox,dk){
     g.font=F(22,800);g.textAlign='center';g.fillStyle='#bff7e0';for(const f of S.foes)if(ab(f.x-P.x)<130)g.fillText('?',ox+f.x*sc,GY+(f.y-(f.type===1?110:f.type===7?92:46))*sc);
   }
   {const l=leader();if(l&&!P.tree&&!near&&ab(l.x-P.x)<80)tag('Lider '+l.name,ox+l.x*sc,GY-100*sc)}
-  if(mode==='play')for(const b of bubs){const big=b.h>200&&!b.w,f=b.w?0:big?S.foes.find(f=>f.id===b.id):S.units.find(u=>u.id===b.id);if(f)b.x=f.x;const sx=ox+b.x*sc;
+  if(mode==='play')for(const b of bubs){const big=b.h>200&&!b.w,f=b.w?0:big?S.foes.find(f=>f.id===b.id):S.units.find(u=>u.id===b.id)||S.foes.find(f=>f.id===b.id);if(f)b.x=f.x;const sx=ox+b.x*sc;
     if(sx<-60||sx>W+60)continue;const bt=ç(b.t);let fs=(port?15:17)+(big?4:0);g.font=F(fs,800);{const m=g.measureText(bt).width+34;if(m>W-20){fs*=(W-20)/m;g.font=F(fs,800)}}const q=big?19:16,w=g.measureText(bt).width+(big?30:24),x=cl(b.w&&!port?sx+w/2-22:sx,w/2+10,W-w/2-10),y=Math.max(port?222:b.w?x-w/2<430?150:78:178,GY-b.h*sc),px=cl(sx,x-w/2+18,x+w/2-18),c=b.w?'#cfe3fb':big?'#fbeed6':'#f0c56a';
     g.globalAlpha=cl(b.a/.14,0,1)*cl(b.l/.3,0,1);g.fillStyle=c;g.beginPath();g.roundRect(x-w/2,y-q,w,q*2,9);g.fill();poly(g,[[px-8,y+q-1],[px+8,y+q-1],[px+2,y+q+12]],c);g.fillStyle=b.w?'#223a66':big?'#8c1f18':'#33201a';g.textAlign='center';g.textBaseline='middle';g.fillText(bt,x,y+1);g.globalAlpha=1}
   if(P.empty>0)tag('Altının kalmadı',ox+P.x*sc,GY-150*sc<130?190:GY-104*sc);
@@ -3648,7 +3667,7 @@ function overlay(ox,dk){
   for(const s of S.spots)if(s.kind==='wall'&&s.lvl)rect(g,X(s.x)-1.5,y-7,3,14,'#d8c6a2');
   for(const s of S.spots)if(s.kind==='den'){const q=X(s.x);poly(g,[[q,y-9],[q+4,y-5],[q,y-1],[q-4,y-5]],'#a9dcff')}
   if(S.ej&&S.ej.st)poly(g,[[X(S.ej.x)-7,y-10],[X(S.ej.x),y-4],[X(S.ej.x)+7,y-10],[X(S.ej.x),y-7]],'#6fe0a6');
-  for(const s of S.spots){if(s.kind==='gizem'&&s.lvl===1||s.kind==='egg'&&s.lvl===2||s.kind==='tower'&&s.lvl===5)disc(g,X(s.x),y-6,3.2,s.kind==='gizem'?'#c9a6f0':'#59b98a');if(s.kind==='lake')pth(g,c=>c.ellipse(X(s.x),y+1,5.5,2.6,0,0,TAU),'#58b8d8');if(s.kind==='peri'&&s.lvl===2||s.kind==='tower'&&s.lvl===4){disc(g,X(s.x),y-6,3.4,'#bfe8f2');disc(g,X(s.x),y-6,1.5,'#3f9a94')}}
+  for(const s of S.spots){if(s.kind==='gizem'&&s.lvl===1||s.kind==='egg'&&s.lvl===2||s.kind==='tower'&&s.lvl===5)disc(g,X(s.x),y-6,3.2,s.kind==='gizem'?'#c9a6f0':'#59b98a');if(s.kind==='lake')pth(g,c=>c.ellipse(X(s.x),y+1,5.5,2.6,0,0,TAU),'#58b8d8');if(s.kind==='peri'&&(s.lvl===2||s.lvl===5)||s.kind==='tower'&&s.lvl===4){if(s.kind==='peri'&&s.lvl===5)disc(g,X(s.x),y-6,5.5+sin(clock*8)*1.5,'#e2463e');disc(g,X(s.x),y-6,3.4,'#bfe8f2');disc(g,X(s.x),y-6,1.5,'#3f9a94')}}
   for(const s of S.spots)if(s.kind==='big'){rect(g,X(s.x)-1,y-3,2,6,'#e4d6c4');disc(g,X(s.x),y-5,4,'#e07a84')}
   for(const u of S.units){if(u.job==='n')disc(g,X(u.x),y,2.4,'#d9c6b4');if(u.job==='d'){rect(g,X(u.x)-2.5,y-6,5,9,'#c93a2b');rect(g,X(u.x)-1.5,y-9,3,3,'#f3e0b8')}}
   for(const f of S.foes)disc(g,X(f.x),y,f.type===3?6.5:2.8,f.type===3?'#8a5cf0':'#b9a2ff');
