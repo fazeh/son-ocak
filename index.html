@@ -1117,10 +1117,10 @@ function mercStep(u,dt,night){
     if(W&&ab(u.x)<=W+30){if(go(u,d*(W-mercX(u)),84,dt)&&ab(f.x-u.x)<80)hit(f);return}
   }
   if(f){if(ab(f.x-u.x)<27)hit(f);else go(u,f.x-(sg(f.x-u.x)||1)*(u.lead?24:15),u.lead?70:84,dt);return}
-  if(raid){if(go(u,rs*(cpos(rs)-40-mercX(u)),78*cpos(rs)/CAVE,dt))hit({x:rs*cpos(rs)},sk(rs));return}
+  if(raid){if(go(u,akinM(u,rs),78*cpos(rs)/CAVE*(u.yv||1),dt))hit({x:rs*cpos(rs)},sk(rs));return}
   if(night||S.tod>DUSK||S.boss===2){if(go(u,side*Math.max(20,w-mercX(u)),ab(side*w-u.x)>450?Math.max(130,80*ab(u.x)/1200):80,dt))u.dir=side;return}
   if(!L||u.lead){ab(u.x)>190?go(u,0,ab(u.x)>1200?120:66,dt):loiter(u,0,u.lead?150:70,dt);return}
-  const x=L.x-L.dir*(18+(u.my||0));if(ab(x-u.x)>16||u.mv0){u.mv0=go(u,x,ab(x-u.x)>80?72:30,dt)?0:1}else u.dir=L.dir;
+  const x=L.x-L.dir*(18+(u.my||0));if(ab(x-u.x)>16||u.mv0){u.mv0=go(u,x,ab(x-u.x)>80?72*(u.yv||1):30,dt)?0:1}else u.dir=L.dir;
 }
 const pace=x=>ab(x)>CAVE+100?115:66; // derin ormanda koşarlar
 // uzağa yalnız gündüz yola çıkılır ve kampta hep bir usta kalır
@@ -1172,8 +1172,19 @@ function drill(){
   {const s=sunak();if(s){let a=0,b=0;for(const u of S.units)if(u.sun&&u.job==='v'){a++;if(u.var)b++}s.cag=a;s.n=b}}
   const A=S.units.filter(u=>u.job==='a'&&!u.tower).sort((a,b)=>a.id-b.id),L=leader(),M=mercs(),c={l:0,r:0,x:0},n={l:0,r:0,x:0},key=u=>u.rd===1?'x':sk(u.side);
   for(const u of A)n[key(u)]++;const z={};for(const u of A){const k=key(u);u.sl=c[k]++;u.sn=n[k];const q=k+u.sl%2;u.sx=z[q]=(z[q]||0)+gapOf(u)}
-  let line=0;const y={},i={'-1':0,1:0};merW[-1]=merW[1]=0;
-  for(const u of M){const d=L&&S.mside||u.side||1,q=d+'/'+i[d]++%2;u.mx=y[q]=(y[q]||0)+gapOf(u);if(!u.lead)u.my=line+=gapOf(u)*9;merW[d]=Math.max(merW[d],mercX(u)+6)}
+  let line=0,ms=0;const y={},i={'-1':0,1:0};merW[-1]=merW[1]=0;
+  for(const u of M){const d=L&&S.mside||u.side||1,q=d+'/'+i[d]++%2;u.ms=ms++;u.mx=y[q]=(y[q]||0)+gapOf(u);if(!u.lead)u.my=line+=8+gapOf(u)*11;merW[d]=Math.max(merW[d],mercX(u)+6)}
+}
+// yürüyüş kolu: akına giden ve dönenler üst üste yürümez, arkadaki öndekine fazla yaklaşınca yavaşlar. Yerine yaklaşan serbesttir
+const akinX=(u,d)=>d*(cpos(d)-130-slotX(u,aSpan(u.sn)*2.2,21)),akinM=(u,d)=>d*(cpos(d)-30-(u.ms||0)*11); // kovuk önünde yerleri
+function kol(){
+  const rs=raidSide(),LD=leader(),G={};
+  for(const u of S.units){u.yv=1;let d=0;
+    if(u.job==='a'&&!u.tower&&!u.run){if(u.rd===2)d=-sg(u.x);else if(u.rd===1&&rs&&ab(akinX(u,rs)-u.x)>150)d=rs}
+    else if(u.job==='m'&&!u.run&&rs&&(u.rm||LD&&S.tod>.02&&S.tod<.45)&&ab(akinM(u,rs)-u.x)>130)d=rs;
+    else if(u.job==='m'&&!u.run&&!u.lead&&LD&&!rs&&ab(u.x)>500&&ab(LD.x-u.x)>130)d=sg(LD.x-u.x);
+    if(d)(G[d+u.job+(u.job==='a'?u.rd===2?u.id%2:(u.sl||0)%2:'')]??=[]).push(u)}
+  for(const k in G){const d=parseInt(k),L=G[k].sort((a,b)=>d*(b.x-a.x)||a.id-b.id);for(let i=1;i<L.length;i++){const u=L[i],a=18+gapOf(u)*20;u.yv=cl(.3+.7*d*(L[i-1].x-u.x)/a,.3,1)}}
 }
 const aSpan=n=>130+Math.min(200,Math.max(0,(n||0)-26)*2); // kalabalık okçu biraz daha geniş durur
 const guardX=(u,d,w)=>d*(w?w-20-merW[d]-slotX(u,Math.max(60,Math.min(aSpan(u.sn),w-60-merW[d])),10):56+slotX(u,aSpan(u.sn),10));
@@ -1183,26 +1194,26 @@ function archer(u,dt,night){
   const O=okTip(u),Q=OKCU[O];
   u.up=0;u.gun=0;u.fr=0;
   if(u.tower){
-    const s=spot(u.tower);if(!s||!s.lvl){u.tower=0;return}
+    const s=spot(u.tower);if(!s||!s.lvl){u.tower=0;return}u.rd=0;
     if(go(u,s.x,66,dt)){u.up=s.lvl;u.gun=s.lvl>2&&S.units.find(o=>o.tower===s.id&&ab(o.x-s.x)<4)===u?1:0;if(u.gun&&s.balls>0){if(u.cd<=0)u.cd=fire(s,u)?3:.3;return}const f=nearestFoe(u.x,330*Q.r);u.dir=f?sg(f.x-u.x)||1:sg(s.x);if(f&&u.cd<=0){u.cd=1.1*Q.cd;shoot(u.x,-70-s.lvl*16,f,'foe',1.6*Q.d,O)}}
     return;
   }
   if(u.run)return runBack(u,dt);
   const f=nearestFoe(u.x,(night?300:235)*Q.r); // arka sıra da yetişsin
   if(f){u.dir=sg(f.x-u.x)||1;if(u.cd<=0){u.cd=1.25*Q.cd;shoot(u.x,-22,f,'foe',Q.d,O)}if(ab(f.x-u.x)<60&&!night)go(u,u.x-u.dir*50,60,dt);
-    else if(night){const d=u.dir,T=u.rd===1&&raidSide()?raidSide()*(cpos(raidSide())-130-slotX(u,aSpan(u.sn),10)):guardX(u,u.side,outer(u.side));u.fr=(u.sl||0)%2;if(ab(T-u.x)>4&&ab(T-u.x)<420){go(u,T,64,dt);u.dir=d}} // ateş ederken de yerine geçer
+    else if(night){const d=u.dir,T=u.rd===1&&raidSide()?akinX(u,raidSide()):guardX(u,u.side,outer(u.side));u.fr=(u.sl||0)%2;if(ab(T-u.x)>4&&ab(T-u.x)<420){go(u,T,64,dt);u.dir=d}} // ateş ederken de yerine geçer
     return}
   const rs=raidSide();
-  if(u.rd===2){if(ab(u.x)<900)u.rd=0;else{go(u,0,ab(u.x)>1500?74*ab(u.x)/1500:80,dt);return}}
+  if(u.rd===2){if(ab(u.x)<900)u.rd=0;else{u.fr=u.id%2;go(u,0,(ab(u.x)>1500?74*ab(u.x)/1500:80)*(u.yv||1),dt);return}}
   if(rs&&u.rd===1){
-    const x=rs*(cpos(rs)-130-slotX(u,aSpan(u.sn),10));u.fr=(u.sl||0)%2;
-    if(go(u,x,78*cpos(rs)/CAVE,dt)){u.dir=rs;if(u.cd<=0){u.cd=1.25*Q.cd;shoot(u.x,-22,{x:rs*cpos(rs),y:-30,id:rs},'cave',Q.d,O)}}
+    const x=akinX(u,rs);u.fr=(u.sl||0)%2;
+    if(go(u,x,78*cpos(rs)/CAVE*(u.yv||1),dt)){u.dir=rs;if(u.cd<=0){u.cd=1.25*Q.cd;shoot(u.x,-22,{x:rs*cpos(rs),y:-30,id:rs},'cave',Q.d,O)}}
     return;
   }
   if(night||S.tod>DUSK||S.boss===2){const T=guardX(u,u.side,outer(u.side));u.fr=(u.sl||0)%2;if(go(u,T,ab(T-u.x)>450?Math.max(130,74*ab(u.x)/1500):74,dt))u.dir=u.side;return}
   let b=null,bd=1000;for(const a of S.beasts){if(sg(a.x)!==u.side||ab(a.x)>Math.max(1500,outer(u.side,1e9)+560))continue;const d=ab(a.x-u.x);if(d<bd){bd=d;b=a}}
   if(!b){const w=u.side*Math.min(1100,outer(u.side)+60||160);return ab(u.x-w)>220?void go(u,w,ab(u.x)>1500?130:70,dt):loiter(u,w,60,dt)}
-  if(bd>125)go(u,b.x,56,dt);else{u.dir=sg(b.x-u.x)||1;if(u.cd<=0){u.cd=1.9;shoot(u.x,-22,{x:b.x,y:-7,id:b.id},'beast:'+u.id,1,O)}}
+  if(bd>88+gapOf(u)*62)go(u,b.x,56,dt);else{u.dir=sg(b.x-u.x)||1;if(u.cd<=0){u.cd=1.9;shoot(u.x,-22,{x:b.x,y:-7,id:b.id},'beast:'+u.id,1,O)}}
 }
 function strike(u){ // gölge bir insana dokundu
   if(u.inv>0)return;u.sun=u.yol=u.var=0;if(u.rd&&u.ar>0&&ab(u.x)>1000){u.ar--;u.inv=.9;snd('hit',u.x);burst(u.x,-18,5,'#c9b08c');return}u.inv=2.2;u.purse=0;snd('hurt',u.x);burst(u.x,-20,10,'#fbeed6');
@@ -1767,7 +1778,7 @@ function step(dt){
     for(const t of S.spots)if(t.kind==='tower'&&t.lvl&&S.units.filter(u=>u.tower===t.id).length<CREW[t.lvl]){let b=null;for(const u of S.units)if(u.job==='a'&&!u.tower&&(!b||ab(u.x-t.x)<ab(b.x-t.x)))b=u;if(b&&S.units.filter(u=>u.job==='a'&&!u.tower).length>1){b.tower=t.id;b.side=sg(t.x)}}
     if(!isNight()&&R()<.34){const d=R()<.5?-1:1,m=S.beasts.filter(b=>sg(b.x)===d);if(m.length<6)S.beasts.push(beast(S,d,m.filter(b=>b.deer).length<2&&R()<.35))}
   }
-  for(const u of[...S.units])stepUnit(u,dt);
+  kol();for(const u of[...S.units])stepUnit(u,dt);
   koyluLaf(dt);
   for(const f of S.foes)stepFoe(f,dt);
   S.foes=S.foes.filter(f=>!f.dead);
