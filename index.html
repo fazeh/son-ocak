@@ -1296,7 +1296,7 @@ function bullStep(f,dt,d,far){
     else if(a<30||f.ct<=0){f.cs=0;f.cb=2.2}
     return 1}
   const w=spot(f.cw);f.ct-=dt;if(!w||!w.lvl||f.ct<=0||far-ab(w.x)>195){f.cs=0;f.cb=.6;return 1}
-  if(f.ct<2.1){f.x+=d*118*dt;f.look=-d}return 1;
+  if(f.ct<2.1){f.x+=d*118*dt;f.look=d}return 1;
 }
 // sakız gölge (tür 7): kanlı aydan önceki gece gelir, surun dışında durur, kollarını surun üstünden sakız gibi uzatıp arkadaki bir askeri dışarı çeker.
 // cs: 0 yürür ya da bekler, 1 uzanır, 2 çeker, 3 bıraktı; tu: tuttuğu asker, gx: askerin durduğu yer, ct: bu durumda geçen süre
@@ -1320,7 +1320,7 @@ function sakizStep(f,dt,d,far){
   const w=sakizSur(f);if(w&&far-ab(w.x)>SKD+6)return 0;
   const C=f.cs||f.sk>0&&far-ab(w?.x||0)>SKD-8?[]:S.units.filter(q=>(q.job==='a'||q.job==='m')&&!q.lead&&!q.up&&!q.cek&&!q.rd&&!(q.air>0)&&!(q.dh>0)&&!(q.inv>0)&&!(q.dep>0)&&sg(q.x)===d&&(w||far-ab(q.x)>60)&&far-ab(q.x)<(w?SKD+230:210)&&(!w||walled(q.x,f.x)));
   if(C.length){
-    if(w&&far-ab(w.x)<SKD-8){f.x+=d*70*dt;f.look=-d;return 1} // surdan geri açılır
+    if(w&&far-ab(w.x)<SKD-8){f.x+=d*70*dt;f.look=d;return 1} // surdan dönüp açılır
     if(f.sk<=0){const q=C[R()*C.length|0];f.cs=1;f.ct=0;f.tu=q.id;f.gx=q.x;snd('uzan',f.x);return 1}}
   return w&&f.sk>-5?1:0; // beş saniye kimseyi bulamazsa sura yürür
 }
@@ -1343,7 +1343,7 @@ function sicraStep(f,dt,d,far){
   const w=S.spots.find(w=>w.kind==='wall'&&w.lvl&&sg(w.x)===d&&far-ab(w.x)>-4&&far-ab(w.x)<74);
   if(S.spots.some(w=>w.kind==='wall'&&w.lvl&&sg(w.x)===d&&ab(w.x)>far+4)){ // sur içinde: en yakındakinin üstüne gider, kimse yoksa ocağa
     let b=null,bd=260;for(const u of S.units){if(u.job==='n'||u.up||u.dep>.3||u.air>0||u.cek)continue;const q=ab(u.x-f.x);if(q<bd&&!walled(u.x,f.x)){bd=q;b=u}}
-    if(b){f.look=sg(b.x-f.x)||1;if(bd>72)f.x+=f.look*Math.min(bd-72,62*dt);else if(bd<40)f.x-=f.look*40*dt;return 1}
+    if(b){f.look=sg(b.x-f.x)||1;if(bd>72)f.x+=f.look*Math.min(bd-72,62*dt);else if(bd<40&&f.cd>.3){f.look=-f.look;f.x+=f.look*55*dt}return 1}
     if(!w){f.x-=d*62*dt;return far<30?0:1}}
   if(w){f.cs=1;f.ct=0;f.jx=f.x;f.ex=d*Math.max(70,ab(w.x)-175);f.jh=[0,42,62,64,88,102,120][w.lvl]+30;return 1}
   return 0;
@@ -1352,7 +1352,7 @@ function stepFoe(f,dt){
   const d=sg(f.x)||f.side,far=ab(f.x),night=isNight();f.cd-=dt;f.ph+=dt;f.hit-=dt;
   if(f.type===3)return bossStep(f,dt,d,far);
   if(f.type===2)f.y=-58-sin(f.ph*3)*9;
-  if(f.raid?far<cpos(f.side)-520:!night){f.dig=f.cs=0;if(f.type===4||f.type===8)f.y=f.dn=0;f.x+=f.side*150*dt;if(ab(f.x)>=cpos(f.side)||S.cave[sk(f.side)]<=0)f.dead=1;return}
+  if(f.raid?far<cpos(f.side)-520:!night){f.dig=f.cs=0;f.look=f.side;if(f.type===4||f.type===8)f.y=f.dn=0;f.x+=f.side*150*dt;if(ab(f.x)>=cpos(f.side)||S.cave[sk(f.side)]<=0)f.dead=1;return}
   if(f.type===6)return golgeDev(f,dt,d,far);
   if(f.type===4&&f.cs)return mineRaid(f,dt);
   if(f.dig)return digStep(f,dt);
@@ -3689,7 +3689,7 @@ function start(d){
 }
 cv.tabIndex=-1;cv.style.outline='none';
 const hot=window.claude?.hot;hot?.snapshot?.(()=>role==='guest'||TEST?{}:mode==='play'||mode==='pause'||mode==='won'?S:{});
-window.oyun={otla,tasta,disari,yuru,bas,beast,SLINES,ç,çY,RU,dilSec,label,goal,NLINES,NSOHBET,WLINES,CURSE,LCURSE,DLINES,get bubs(){return bubs},NET,K2,gather,keyframe,get role(){return role},get near(){return near},get near2(){return near2},leave,save,peri,carries,homing,label,rest,egg,hasEgg,weakest,wizard,PARCA,yeniParca,olcu,sahne,get muz(){return muz},kemikYer,okTip,OKCU,dev,devOk,golgeOl,YUM,lokma,miners,devSes,balyoz,adim,DLINES,field,get ses(){return ac?ac.state:'yok'},get S(){return S},set S(v){S=v},K,step,play,fresh,draw,cost,set mode(v){mode=v},get mode(){return mode},set cam(v){cam=v},outer,isNight,climb,loud,dens,raiders,redLeft,troops,sealed,walled,lambDays,plant,treesLeft,yaylas,besieged,five,cn,razed,cpos,caveDown,left,nextRealm,foe,nightfall,realm,weakSide,hidden,mercs,leader,decor,owner};
+window.oyun={yonu,otla,tasta,disari,yuru,bas,beast,SLINES,ç,çY,RU,dilSec,label,goal,NLINES,NSOHBET,WLINES,CURSE,LCURSE,DLINES,get bubs(){return bubs},NET,K2,gather,keyframe,get role(){return role},get near(){return near},get near2(){return near2},leave,save,peri,carries,homing,label,rest,egg,hasEgg,weakest,wizard,PARCA,yeniParca,olcu,sahne,get muz(){return muz},kemikYer,okTip,OKCU,dev,devOk,golgeOl,YUM,lokma,miners,devSes,balyoz,adim,DLINES,field,get ses(){return ac?ac.state:'yok'},get S(){return S},set S(v){S=v},K,step,play,fresh,draw,cost,set mode(v){mode=v},get mode(){return mode},set cam(v){cam=v},outer,isNight,climb,loud,dens,raiders,redLeft,troops,sealed,walled,lambDays,plant,treesLeft,yaylas,besieged,five,cn,razed,cpos,caveDown,left,nextRealm,foe,nightfall,realm,weakSide,hidden,mercs,leader,decor,owner};
 // dil: seçilen saklanır; ilk açılışta tarayıcı Rusçaysa Rusça gelir
 new MutationObserver(L=>{if(dil!=='tr')for(const m of L)if(m.type==='characterData')çDugum(m.target);else for(const n of m.addedNodes)çDugum(n)}).observe(document.body,{childList:true,characterData:true,subtree:true});
 for(const b of document.querySelectorAll('#dil button'))b.onclick=()=>dilSec(b.dataset.d,1);
