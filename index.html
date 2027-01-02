@@ -3459,8 +3459,8 @@ function kaleIci(){ // [x0,x1]; yalnız çayır ve göl çimen kalır
 const tasta=x=>kaleIci().some(([a,b])=>x>=a&&x<=b);
 function zeminResim(){ // çimenle aynı kesit: üstte çamur, altında yassı taşlar; alt kenarı toprağa karışır
   if(TR.zemin)return TR.zemin;const c=document.createElement('canvas'),q=Math.min(4,sc*D);c.width=Math.ceil(CIM*q);c.height=Math.ceil(40*q);const t=c.getContext('2d');t.scale(c.width/CIM,c.height/40);const a=rg(53),T=theme(),
-    // koyu kenar, çamur, açık sırt, ıslak, su
-    G=[['#4a3424','#6b4c34','#866343','#573c29','#8d9384'],['#4f2f20','#74482e','#90603c','#5d3925','#9a8672'],['#4b4244','#6f6160','#8a7b76','#5b4f51','#a9b8c4']][T],S=[['#5c5a4a','#7b7862','#46443a'],['#75513f','#94694c','#573a30'],['#8794a4','#aab6c2','#6b7787']][T],sar=(x,w,f)=>{f(x);if(x<w)f(x+CIM);if(x>CIM-w)f(x-CIM)},el=(x,y,w,h,k)=>sar(x,w+2,x=>pth(t,c=>c.ellipse(x,y,w,h,0,0,TAU),k));
+    // koyu kenar, çamur, açık sırt, ıslak
+    G=[['#4a3424','#6b4c34','#866343','#573c29'],['#4f2f20','#74482e','#90603c','#5d3925'],['#4b4244','#6f6160','#8a7b76','#5b4f51']][T],S=[['#5c5a4a','#7b7862','#46443a'],['#75513f','#94694c','#573a30'],['#8794a4','#aab6c2','#6b7787']][T],sar=(x,w,f)=>{f(x);if(x<w)f(x+CIM);if(x>CIM-w)f(x-CIM)},el=(x,y,w,h,k)=>sar(x,w+2,x=>pth(t,c=>c.ellipse(x,y,w,h,0,0,TAU),k));
   for(let x=4;x<CIM;x+=20+a()*18){const w=7+a()*8,h=2.2+a()*2.4,y=28+a()*6,k=a();sar(x,30,x=>{poly(t,[[x-w,y],[x-w*.7,y-h],[x+w*.5,y-h*1.1],[x+w,y-h*.1],[x+w*.6,y+h*.8],[x-w*.7,y+h*.7]],k<.5?S[0]:S[2]);poly(t,[[x-w*.8,y-h*.5],[x-w*.6,y-h],[x+w*.5,y-h*1.1],[x+w*.7,y-h*.5]],S[1])})}
   const lip=(y,k,sd,h)=>{const p=[[0,13]];for(let x=0;x<=CIM;x+=8)p.push([x,y+hash(Math.round(x%CIM/8)+sd)*h]);p.push([CIM,13]);poly(t,p,k)};
   lip(23,G[0],700,5);lip(20.4,G[3],760,3.4);rect(t,0,12.6,CIM,8.4,G[1]);
@@ -3468,7 +3468,6 @@ function zeminResim(){ // çimenle aynı kesit: üstte çamur, altında yassı t
   for(let i=0;i<30;i++)el(a()*CIM,15.5+a()*5,9+a()*22,.9+a()*1.2,i%3?G[3]:G[2]); // ıslak ve kurumuş yerler
   for(const y of[16.4,19.6])for(let x=a()*40;x<CIM;x+=70+a()*50){const w=24+a()*34;sar(x,62,x=>{line(t,[[x,y],[x+w*.5,y+.5],[x+w,y-.1]],1.1,G[0]);line(t,[[x+1,y+1],[x+w*.5,y+1.5],[x+w-1,y+.9]],.6,G[2])})} // araba izi
   for(let i=0;i<26;i++){const x=a()*CIM,y=15.4+a()*5;sar(x,6,x=>{t.beginPath();t.ellipse(x,y,1.9,1,0,.5,5.3);t.lineWidth=.9;t.strokeStyle=G[0];t.stroke()})} // nal izi
-  for(let i=0;i<4;i++){const x=70+i*160+a()*60,w=11+a()*13,y=17+a()*2.4;el(x,y,w+1.6,2,G[0]);el(x,y,w,1.5,G[4]);el(x-w*.25,y-.5,w*.45,.5,T===2?'#dfe9ef':'#c3c4ae')} // su birikintisi
   for(let i=0;i<22;i++){const x=a()*CIM,y=14.5+a()*7,w=1+a()*2;el(x,y,w,w*.5,S[i%3])}
   if(T===2)for(let i=0;i<20;i++)el(a()*CIM,13.2+a()*7,6+a()*20,.8+a()*1.1,i%3?'#e9f0f5':'#c8d5df');
   return TR.zemin=c}
