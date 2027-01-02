@@ -3449,48 +3449,36 @@ function cimResim(){ // yerin üst kenarı: çimen öbekleri, altında yassı ta
   for(let i=0;i<420;i++){const x=a()*CIM,k=i<150?0:i<310?1:2,y=k===0?20+a()*3:15+a()*3,h=k===0?-(2+a()*3):3+a()*5.4,b=(a()-.5)*3.4;sar(x,x=>poly(t,[[x-1.2,y],[x+b,y-h],[x+1.2,y]],G[k]))}
   return TR.cim=c;
 }
-/* kale içi zemin: 3+ surun ardı kesme taş döşeme (ışık alan yassı taşlar, kalın kenar blokları, karanlık temel), ahşap ve toprak surun ardı sıkışmış toprak ve kütük */
+/* kale içi zemin: surun seviyesi ne olursa olsun her yerde aynı çiğnenmiş, çamurlu toprak; tarlaların altından da kesintisiz geçer */
 let KI=null;
-function kaleIci(){ // [x0,x1,sur seviyesi]; tarla, çayır ve göl bahçe olarak çimen kalır
-  if(KI&&KI.t===clock&&KI.s===S)return KI.L;const L=[];
-  for(const d of[-1,1]){let a=0;for(const w of S.spots.filter(q=>q.kind==='wall'&&sg(q.x)===d&&(q.lvl||q.ruin)).sort((p,q)=>ab(p.x)-ab(q.x))){const b=ab(w.x);L.push(d>0?[a,b,w.lvl||w.ruin]:[-b,-a,w.lvl||w.ruin]);a=b}}
-  for(const s of S.spots){let q=0;if(s.kind==='farm'&&s.lvl){const F=field(s);q=[F.x-F.w/2-4,F.x+F.w/2+4]}else if(s.kind==='yayla'&&s.lvl)q=[s.h-YR,s.h+YR];else if(s.kind==='lake')q=[s.x-96,s.x+96];if(!q)continue;
-    for(let i=L.length;i--;){const[a,b,n]=L[i];if(q[1]<=a||q[0]>=b)continue;L.splice(i,1);if(q[0]>a+6)L.push([a,q[0],n]);if(q[1]<b-6)L.push([q[1],b,n])}}
+function kaleIci(){ // [x0,x1]; yalnız çayır ve göl çimen kalır
+  if(KI&&KI.t===clock&&KI.s===S)return KI.L;const u=d=>S.spots.reduce((m,w)=>w.kind==='wall'&&(w.lvl||w.ruin)&&w.x*d>m?w.x*d:m,0),a=-u(-1),b=u(1),L=b>a?[[a,b]]:[];
+  for(const s of S.spots){const q=s.kind==='yayla'&&s.lvl?[s.h-YR,s.h+YR]:s.kind==='lake'?[s.x-90,s.x+90]:0;if(!q)continue;
+    for(let i=L.length;i--;){const[a,b]=L[i];if(q[1]<=a||q[0]>=b)continue;L.splice(i,1);if(q[0]>a+6)L.push([a,q[0]]);if(q[1]<b-6)L.push([q[1],b])}}
   KI={t:clock,s:S,L};return L}
 const tasta=x=>kaleIci().some(([a,b])=>x>=a&&x<=b);
-const ZY=62;
-function zeminResim(n){
-  const tas=n>2,k='z'+(tas?n:1);if(TR[k])return TR[k];const c=document.createElement('canvas'),q=Math.min(4,sc*D),e=g;c.width=Math.ceil(CIM*q);c.height=Math.ceil((ZY+4)*q);g=c.getContext('2d');g.scale(c.width/CIM,c.height/(ZY+4));g.translate(0,4);
-  const a=rg(31+n*7),kar=theme()===2,sar=(x,w,f)=>{f(x);if(x+w>CIM)f(x-CIM)};
-  // sıra sıra taş: genişlikler tam CIM eder, döşeme ek yeri belli olmadan sürer
-  const sira=(w0,w1,f)=>{const W=[];let t=0;while(t<CIM){const w=w0+a()*(w1-w0);W.push(w);t+=w}const o=a()*w0;let x=o;W.forEach((w,i)=>{w*=CIM/t;sar(x%CIM,w,X=>f(X,w,i));x+=w})};
-  try{
-    if(tas){const P=TAS[n],hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),ac=(b,t)=>rgb(mc(hx(b),hx(P.l),t)),ko=(b,t)=>rgb(mc(hx(b),[24,20,26],t));
-      // karanlık temel
-      g.globalAlpha=.9;rect(g,0,27,CIM,7,ko(P.m,.62));
-      for(const[y,h,al]of[[33,10,.62],[43,10,.34],[53,8,.14]]){g.globalAlpha=al;rect(g,0,y,CIM,h,ko(P.m,.55));sira(20,38,(x,w)=>{const b=P.b[a()*5|0];poly(g,[[x+1,y+1],[x+w-1,y+1],[x+w-1,y+h-1],[x+1,y+h-1]],ko(b,.52))})}g.globalAlpha=1;
-      // yüzey: uzaktaki ince, yakındaki geniş yassı taşlar
-      rect(g,0,-1.6,CIM,14,ko(P.m,.1));
-      for(const[y,h,w0,w1,t]of[[-1.4,3.4,15,30,.34],[2.3,4,20,40,.5],[6.6,5,26,52,.66]])sira(w0,w1,(x,w)=>{const b=P.b[a()*5|0],u=a(),k=1.6*(h/4);poly(g,[[x+.5+k*.4,y+.3],[x+w-.5+k*.1,y+.2],[x+w-.6-k*.2,y+h-.3],[x+.5-k*.1,y+h-.2]],ac(b,t*(.55+u*.6)));if(u>.5)poly(g,[[x+2,y+.3],[x+w*(.4+u*.4),y+.3],[x+w*(.3+u*.4),y+1.3],[x+2.4,y+1.2]],ac(P.l,.9));if(u<.24)line(g,[[x+w*.3,y+.6],[x+w*.42,y+h*.55],[x+w*.36,y+h-.6]],.6,ko(P.d,.25))});
-      // kenar: kalın kesme bloklar
-      rect(g,0,11.4,CIM,17,ko(P.m,.45));
-      sira(30,62,(x,w)=>{const b=P.b[a()*5|0],u=a(),y=11.8,h=15.4,k=1+a()*1.6;poly(g,[[x+.7+k,y],[x+w-.7-k,y],[x+w-.7,y+k],[x+w-.7,y+h-k],[x+w-.7-k*.8,y+h],[x+.7+k,y+h],[x+.7,y+h-k],[x+.7,y+k]],ko(b,.16));rect(g,x+1.6+k,y,w-3.4-k*2,2.2,ac(b,.75));g.globalAlpha=.55;rect(g,x+1.6,y+h-3.4,w-3.2,3.4,ko(P.d,.4));g.globalAlpha=1;
-        if(u>.62)poly(g,[[x+w*.2,y+5],[x+w*.45,y+4.4],[x+w*.4,y+7.6],[x+w*.24,y+8]],ko(P.d,.1));if(u<.3)line(g,[[x+w*.6,y+1.5],[x+w*.55,y+6],[x+w*.64,y+10.4]],.8,ko(P.m,.4));if(u>.8&&!kar)poly(g,[[x+w*.5,y+h],[x+w*.56,y+h-4],[x+w*.68,y+h-5.4],[x+w*.8,y+h-2.6],[x+w*.84,y+h]],'#6f7d45')});
-      if(!kar)for(let i=0;i<26;i++){const x=a()*CIM,y=-1+a()*11,w=2+a()*4;g.globalAlpha=.6;sar(x,8,x=>{pth(g,c=>c.ellipse(x,y,w,.9+a()*.6,0,0,TAU),i%3?'#77854a':'#5d6a3c')})}g.globalAlpha=1;
-    }else{
-      rect(g,0,-1.6,CIM,15,'#7d5c40');for(const[y,h,C]of[[-1.4,3.2,['#a07a54','#94704c','#ab855d']],[2,4,['#8f6a48','#9a7450','#866243']],[6.2,5.4,['#a37c55','#94704c','#8a6646']]])sira(24,70,(x,w)=>poly(g,[[x,y+.4],[x+w*.96,y],[x+w,y+h-.4],[x+w*.04,y+h]],C[a()*3|0]));
-      for(let i=0;i<34;i++){const x=a()*CIM,y=a()*10,w=3+a()*6;sar(x,14,x=>{pth(g,c=>c.ellipse(x,y,w,1.2+a(),0,0,TAU),i%2?'#8d8577':'#6f6a60');pth(g,c=>c.ellipse(x-.6,y-.5,w*.7,.7,0,0,TAU),'#aba393')})}
-      for(let i=0;i<60;i++){const x=a()*CIM,y=a()*11,b=(a()-.5)*2;sar(x,8,x=>line(g,[[x,y],[x+3+a()*4,y+b]],.7,i%3?'#d3ad62':'#b98f4a'))} // saman
-      rect(g,0,11.6,CIM,10,'#35231b');sira(46,96,(x,w)=>{const u=a();poly(g,[[x+.8,12],[x+w-.8,12],[x+w-.8,20.6],[x+.8,20.6]],u<.5?'#7a5236':'#6b4730');rect(g,x+.8,12,w-1.6,1.9,'#a27450');rect(g,x+.8,18.4,w-1.6,2.2,'#4c3123');line(g,[[x+5,15.4],[x+w*.6,15.8]],.7,'#55382a');disc(g,x+w-5,16.2,2.6,'#b98a58');disc(g,x+w-5,16.2,1.2,'#7a5236')});
-      for(const[y,h,al]of[[21.6,8,.4],[29.6,9,.18]]){g.globalAlpha=al;rect(g,0,y,CIM,h,'#2b1c18')}g.globalAlpha=1}
-    if(kar)for(let i=0;i<44;i++){const x=a()*CIM,y=-.6+a()*10,w=8+a()*22;sar(x,34,x=>{g.globalAlpha=.9;pth(g,c=>c.ellipse(x,y,w,1+a()*1.5,0,0,TAU),i%3?'#eef4f8':'#cfdde7')})}g.globalAlpha=1;
-  }finally{g=e}return TR[k]=c}
-function kaleZemin(L,Rr){
-  for(const[a,b,n]of kaleIci()){const x0=Math.max(a,L),x1=Math.min(b,Rr);if(x1<=x0)continue;const c=zeminResim(n);g.save();g.beginPath();g.rect(x0,-4,x1-x0,ZY+4);g.clip();for(let x=Math.floor(x0/CIM)*CIM;x<x1;x+=CIM)g.drawImage(c,x,-4,CIM+.4,ZY+4);g.restore();
-    for(const[x,e]of[[a,1],[b,-1]])if(x&&x>L&&x<Rr){const P=n>2?[TAS[n].b[1],TAS[n].l,TAS[n].d]:['#7a5236','#a27450','#4c3123'];rect(g,x-(e>0?0:5),-4.4,5,17,P[0]);rect(g,x-(e>0?0:5),-4.4,5,1.8,P[1]);rect(g,x-(e>0?0:5),10,5,2.6,P[2])}} // bahçe kenarı
-  for(const s of S.spots)if(s.kind==='farm'&&s.lvl){const F=field(s),W=S.spots.filter(q=>q.kind==='wall'&&(q.lvl||q.ruin)&&sg(q.x)===sg(s.x)&&ab(q.x)>ab(s.x)).sort((p,q)=>ab(p.x)-ab(q.x))[0],x0=Math.max(F.x-F.w/2-4,L),x1=Math.min(F.x+F.w/2+4,Rr);if(!W||x1<=x0)continue; // tarla döşemenin içinde bir toprak tekne: temel altından sürer
-    const c=zeminResim(W.lvl||W.ruin),y=(W.lvl||W.ruin)>2?22:18;g.save();g.beginPath();g.rect(x0,y,x1-x0,ZY);g.clip();for(let x=Math.floor(x0/CIM)*CIM;x<x1;x+=CIM)g.drawImage(c,x,-4,CIM+.4,ZY+4);g.restore()}
-  for(const s of S.spots)if((s.kind==='tree'&&!s.lvl||s.kind==='big')&&s.x>L&&s.x<Rr&&tasta(s.x)){const w=s.kind==='big'?60:15;pth(g,c=>c.ellipse(s.x,3.4,w+3,5.6,0,0,TAU),'#8b8478');pth(g,c=>c.ellipse(s.x,3.6,w,4.2,0,0,TAU),'#5a3f2e')} // döşemede ağaç çukuru
+function zeminResim(){ // çimenle aynı kesit: üstte çamur, altında yassı taşlar; alt kenarı toprağa karışır
+  if(TR.zemin)return TR.zemin;const c=document.createElement('canvas'),q=Math.min(4,sc*D);c.width=Math.ceil(CIM*q);c.height=Math.ceil(40*q);const t=c.getContext('2d');t.scale(c.width/CIM,c.height/40);const a=rg(53),T=theme(),
+    // koyu kenar, çamur, açık sırt, ıslak, su
+    G=[['#4a3424','#6b4c34','#866343','#573c29','#8d9384'],['#4f2f20','#74482e','#90603c','#5d3925','#9a8672'],['#4b4244','#6f6160','#8a7b76','#5b4f51','#a9b8c4']][T],S=[['#5c5a4a','#7b7862','#46443a'],['#75513f','#94694c','#573a30'],['#8794a4','#aab6c2','#6b7787']][T],sar=(x,w,f)=>{f(x);if(x<w)f(x+CIM);if(x>CIM-w)f(x-CIM)},el=(x,y,w,h,k)=>sar(x,w+2,x=>pth(t,c=>c.ellipse(x,y,w,h,0,0,TAU),k));
+  for(let x=4;x<CIM;x+=20+a()*18){const w=7+a()*8,h=2.2+a()*2.4,y=28+a()*6,k=a();sar(x,30,x=>{poly(t,[[x-w,y],[x-w*.7,y-h],[x+w*.5,y-h*1.1],[x+w,y-h*.1],[x+w*.6,y+h*.8],[x-w*.7,y+h*.7]],k<.5?S[0]:S[2]);poly(t,[[x-w*.8,y-h*.5],[x-w*.6,y-h],[x+w*.5,y-h*1.1],[x+w*.7,y-h*.5]],S[1])})}
+  const lip=(y,k,sd,h)=>{const p=[[0,13]];for(let x=0;x<=CIM;x+=8)p.push([x,y+hash(Math.round(x%CIM/8)+sd)*h]);p.push([CIM,13]);poly(t,p,k)};
+  lip(23,G[0],700,5);lip(20.4,G[3],760,3.4);rect(t,0,12.6,CIM,8.4,G[1]);
+  const ust=[[0,16]];for(let x=0;x<=CIM;x+=10)ust.push([x,12.2+hash(Math.round(x%CIM/10)+820)*1.5]);ust.push([CIM,16]);poly(t,ust,G[2]);rect(t,0,14.3,CIM,2,G[1]); // çiğnenmiş üst sırt ışık alır
+  for(let i=0;i<30;i++)el(a()*CIM,15.5+a()*5,9+a()*22,.9+a()*1.2,i%3?G[3]:G[2]); // ıslak ve kurumuş yerler
+  for(const y of[16.4,19.6])for(let x=a()*40;x<CIM;x+=70+a()*50){const w=24+a()*34;sar(x,62,x=>{line(t,[[x,y],[x+w*.5,y+.5],[x+w,y-.1]],1.1,G[0]);line(t,[[x+1,y+1],[x+w*.5,y+1.5],[x+w-1,y+.9]],.6,G[2])})} // araba izi
+  for(let i=0;i<26;i++){const x=a()*CIM,y=15.4+a()*5;sar(x,6,x=>{t.beginPath();t.ellipse(x,y,1.9,1,0,.5,5.3);t.lineWidth=.9;t.strokeStyle=G[0];t.stroke()})} // nal izi
+  for(let i=0;i<4;i++){const x=70+i*160+a()*60,w=11+a()*13,y=17+a()*2.4;el(x,y,w+1.6,2,G[0]);el(x,y,w,1.5,G[4]);el(x-w*.25,y-.5,w*.45,.5,T===2?'#dfe9ef':'#c3c4ae')} // su birikintisi
+  for(let i=0;i<22;i++){const x=a()*CIM,y=14.5+a()*7,w=1+a()*2;el(x,y,w,w*.5,S[i%3])}
+  if(T===2)for(let i=0;i<20;i++)el(a()*CIM,13.2+a()*7,6+a()*20,.8+a()*1.1,i%3?'#e9f0f5':'#c8d5df');
+  return TR.zemin=c}
+const kenar=(x,k)=>x+(hash(k*3.7+x)-.5)*9; // çimene geçiş düz çizgi olmasın
+function ciz40(c,a,b,x0,x1){ // [a,b] parçasını tırtıklı uçlarla kırpıp döşer
+  if(x1<=x0)return;g.save();g.beginPath();for(let k=0;k<=10;k++)g.lineTo(kenar(a,k),-14+k*4);for(let k=10;k>=0;k--)g.lineTo(kenar(b,k),-14+k*4);g.closePath();g.clip();for(let x=Math.floor(x0/CIM)*CIM;x<x1;x+=CIM)g.drawImage(c,x,-14,CIM+.4,40);g.restore()}
+function yerUstu(L,Rr){
+  const Z=kaleIci().filter(([a,b])=>b>L-10&&a<Rr+10).sort((p,q)=>p[0]-q[0]),c=cimResim(),z=Z.length&&zeminResim();let x=L-20;
+  for(const[a,b]of Z){ciz40(c,x,a+6,Math.max(x,L-20),Math.min(a+6,Rr));x=b-6}ciz40(c,x,Rr+20,Math.max(x,L-20),Rr+20);
+  for(const[a,b]of Z)ciz40(z,a,b,Math.max(a-6,L-20),Math.min(b+6,Rr+20));
 }
 function draw(){
   if(draw.th!==theme()){draw.th=theme();for(const k in TR)delete TR[k]} // diyar değişince ağaç ve çimen resimleri tazelenir
@@ -3528,10 +3516,9 @@ function draw(){
   // yol ve taşlar
   g.globalAlpha=.55;pth(g,c=>{c.moveTo(L,5);for(let x=Math.floor(L/40)*40;x<=Rr+40;x+=40)c.lineTo(x,6+sin(x*.02)*1.5);for(let x=Math.ceil(Rr/40)*40+40;x>=L-40;x-=40)c.lineTo(x,15+sin(x*.013)*3)},rgb(mc(C.gr,[226,190,140],.4-dk*.25)));g.globalAlpha=1;
   const depth=(H-GY)/sc;for(let i=Math.floor(L/46);i<Rr/46;i++){const x=i*46+hash(i)*30,y=26+hash(i+4)*(depth-26);pth(g,c=>c.ellipse(x,y,5+hash(i+5)*13,2.5+hash(i+6)*5,hash(i),0,TAU),rgb(mc(C.so,hash(i+8)<.5?C.gr:[20,10,20],.28)))}
-  {const c=cimResim();for(let x=Math.floor(L/CIM)*CIM;x<Rr;x+=CIM)g.drawImage(c,x,-14,CIM+.4,40)}
+  yerUstu(L,Rr);
   kemikler(L,Rr,depth,C);
   for(const d of[-1,1])backWalls(d,L,Rr,C);
-  kaleZemin(L,Rr);
   // ormanın dibi ve ağaçlar
   for(let i=Math.floor(L/74);i<Rr/74;i++){const t=dip(i);if(t&&!tasta(t.x))g.drawImage(dipResim(t.k),t.x-45*t.s,1-45*t.s,90*t.s,50*t.s)}
   for(let i=Math.floor(L/40);i<Rr/40;i++){const t=decor(i);if(t&&!owner(t.x)?.lvl)putTree(t.k,t.x,t.s,-1)}
