@@ -433,7 +433,7 @@ function cost(s){
     case'tower':if(s.lvl>3)return 0;if(s.lvl>2)return(s.balls||0)<BALLS?BALL:0;if(s.lvl===2)return f>4&&!s.order?GUN:0;return f>1&&!s.order&&s.lvl<Math.min(2,f-1)?[4,7][s.lvl]:0;
     case'farm':return s.order||s.lvl>1?0:s.lvl?f>4?MILL:0:f>1?4:0;
     case'merc':return devOk()?DEVP:f>4&&mercs().length<MERCMAX?MERC:0;
-    case'mage':return f>5&&!S.dome&&S.tod<.93?12+Math.min(28,S.day):0;
+    case'mage':return f>5&&!S.dome&&S.tod<.93?kubbeF():0;
     case'mine':return freed(s.x)&&!s.order&&!s.lvl?8:0;
     case'den':return s.lvl?1:SWAP;
     case'big':return s.lvl?0:LADDER;
@@ -912,7 +912,7 @@ function goal(){
   if(f>4&&P.coins>=MILL&&!sp('farm').some(s=>s.order)&&sp('farm').some(s=>s.lvl===1))return'Bir tarlaya '+MILL+' altınla su değirmeni kur: orada iki orakçı daha çalışır.';
   if(f>5&&P.coins>=WALLC[5]&&sp('wall').some(s=>s.lvl===5)&&!sp('wall').some(s=>s.lvl===6||s.order))return'Demir bir suru '+WALLC[5]+' altınla rünlü sura çevir: lağımcı altından geçemez, yaklaşan gölgeye yıldırım düşer.';
   if(f===5&&P.coins>=KALE[4]*.6&&leader())return KALE[4]+' altınla kalenin ortasına şaman kulesi yükselt.';
-  if(f>5&&!S.dome&&!rest()&&S.tod>.25&&S.tod<DUSK&&P.coins>=12+Math.min(28,S.day))return'Ocağın başında şamana altın ver: bu gece kubbe kenti korur.';
+  if(f>5&&!S.dome&&!rest()&&S.tod>.25&&S.tod<DUSK&&P.coins>=kubbeF())return'Ocağın başında şamana altın ver: bu gece kubbe kenti korur.';
   if(S.mus)return'Paralı askerler ocak başında liderlerini seçiyor.';
   if(f>4&&!leader()&&P.coins>=MERC)return'Ocağın solundaki tüccardan asker tut ('+MERC+' altın). Beş asker olunca lider seçilir: '+n('m')+' / 5.';
   {const s=sunak();if(s&&!s.lvl&&(s.cag||0)<SUNK&&S.tod<.3&&P.coins>=SUNP*(SUNK-(s.cag||0))&&bosKoylu(s)>=SUNK-(s.cag||0)&&sp('farm').some(f=>f.lvl))return s.x<0?'Batı ormanının dibinde bereket sunağı var. Her köylü '+SUNP+' altın, dört köylü onu uyandırır.':'Doğu ormanının dibinde bereket sunağı var. Her köylü '+SUNP+' altın, dört köylü onu uyandırır.'}
@@ -1486,9 +1486,13 @@ function stepFoe(f,dt){
   else f.x-=d*v*dt;
 }
 // kubbe en dıştaki surları da içine alır, sabaha dek durur
+const kubbeF=()=>9+Math.min(28,S.day); // kubbenin ücreti
+// kubbenin biçimi: geniş olsa da kenarı dik yükselir, en dıştaki surlar altında kalır
+const KBU=3.4,kubN=(a,rx,ry)=>{const c=Math.cos(a),s=sin(a);return[sg(c)*Math.pow(ab(c),2/KBU)*rx,-Math.pow(ab(s),2/KBU)*ry]};
 const inDome=x=>S.dome===2&&x>-S.dl&&x<S.dr;
 let rip=[];
-function raise(){S.dome=2;S.dhp=DOMEHP;S.dg=0;S.dl=Math.max(outer(-1,CITY),300)+58;S.dr=Math.max(outer(1,CITY),300)+58;say('Kubbe açıldı','Canı bitmedikçe gölgeler kente giremez.');snd('dome')}
+function raise(){S.dome=2;S.dhp=DOMEHP;S.dg=0;S.dl=Math.max(outer(-1),300)+58;S.dr=Math.max(outer(1),300)+58; // ormandaki son surlara dek uzanır
+  say('Kubbe açıldı','Canı bitmedikçe gölgeler kente giremez.');snd('dome')}
 function domeFoe(f,d,far,dt){
   const e=d<0?S.dl:S.dr;if(far>e+13)return 0;
   if(far<e-14){hurtFoe(f,dt*4,0,0);f.hit=.1;return 0}      // içeride kalan erir
@@ -1497,7 +1501,7 @@ function domeFoe(f,d,far,dt){
   return 1;
 }
 function shards(){const cx=(S.dr-S.dl)/2,rx=(S.dr+S.dl)/2;
-  for(let i=0;i<(calm?24:110);i++){const a=Math.PI*(1+R());fx.push({x:cx+Math.cos(a)*rx,y:3+sin(a)*276,vx:(R()-.5)*60,vy:R()*50-10,l:.8+R()*1.1,c:R()<.5?'#d6efff':'#8fc4f5',r:1.5+R()*3})}
+  for(let i=0;i<(calm?24:110);i++){const k=kubN(Math.PI*(1+R()),rx,276);fx.push({x:cx+k[0],y:3+k[1],vx:(R()-.5)*60,vy:R()*50-10,l:.8+R()*1.1,c:R()<.5?'#d6efff':'#8fc4f5',r:1.5+R()*3})}
 }
 function shatter(){ // can bitti: kubbe sabaha dek açılamaz
   S.dome=3;S.dhp=0;shards();evt(['S']);say('Kubbe kırıldı','Surlara! Şaman yarına dek dinlenmeli.');snd('shatter');
@@ -2983,15 +2987,16 @@ function mageTower(){
 }
 function domeDraw(){
   const e=1-(1-S.dg)**3,cx=(S.dr-S.dl)/2,rx=(S.dr+S.dl)/2,ry=276*e,A=S.dg;if(ry<4)return;
-  const hp=cl((S.dhp??DOMEHP)/DOMEHP,0,1),t=cl((.6-hp)/.5,0,1),col=(a,b,o)=>rgb(mc(a,b,t),o),arc=(w,h)=>{g.beginPath();g.ellipse(cx,3,w,h,0,Math.PI,TAU)};
-  arc(rx,ry);let q=g.createLinearGradient(0,-276,0,0);q.addColorStop(0,col([150,205,255],[255,130,120],.2*A));q.addColorStop(1,col([110,170,250],[240,90,90],.07*A));g.fillStyle=q;g.fill();
-  g.lineWidth=1.2;g.strokeStyle=`rgba(190,226,255,${(.2+.06*sin(clock*2))*A})`;for(const k of[.2,.42,.64,.84]){arc(rx*k,ry);g.stroke()}
-  for(const k of[.3,.58,.82]){const w=rx*Math.sqrt(1-k*k);g.beginPath();g.ellipse(cx,3-ry*k,w,10,0,0,Math.PI);g.stroke()}
-  g.lineWidth=9;g.strokeStyle=col([130,190,255],[255,110,100],.2*A);arc(rx,ry);g.stroke();g.lineWidth=2.4;g.strokeStyle=col([222,241,255],[255,196,186],.85*A*(hp<.25?.7+.3*sin(clock*14):1));arc(rx,ry);g.stroke();
+  const hp=cl((S.dhp??DOMEHP)/DOMEHP,0,1),t=cl((.6-hp)/.5,0,1),col=(a,b,o)=>rgb(mc(a,b,t),o),arc=(w,h)=>{g.beginPath();for(let i=0;i<=72;i++){const k=kubN(Math.PI*(1+i/72),w,h);g.lineTo(cx+k[0],3+k[1])}};
+  arc(rx,ry);let q=g.createLinearGradient(0,-276,0,0);q.addColorStop(0,col([150,205,255],[255,130,120],.085*A));q.addColorStop(1,col([110,170,250],[240,90,90],.025*A));g.fillStyle=q;g.fill();
+  g.lineWidth=1.2;g.strokeStyle=`rgba(190,226,255,${(.085+.03*sin(clock*2))*A})`;for(const k of[.2,.42,.64,.84]){arc(rx*k,ry);g.stroke()}
+  for(const k of[.3,.58,.82]){const w=rx*Math.pow(1-Math.pow(k,KBU),1/KBU);g.beginPath();g.ellipse(cx,3-ry*k,w,10,0,0,Math.PI);g.stroke()}
+  g.lineWidth=9;g.strokeStyle=col([130,190,255],[255,110,100],.1*A);arc(rx,ry);g.stroke();g.lineWidth=1.8;g.strokeStyle=col([222,241,255],[255,196,186],.5*A*(hp<.25?.7+.3*sin(clock*14):1));arc(rx,ry);g.stroke();
   // can azaldıkça çatlaklar çoğalır
-  const nc=Math.ceil((1-hp)*16);if(hp<.85)for(let i=0;i<nc;i++){const a=Math.PI*(1.04+.92*hash(i+400));let k=1,b=a;const P0=()=>[cx+Math.cos(b)*rx*k,3+sin(b)*ry*k],q=[P0()];for(let j=0;j<4;j++){k-=.035+.05*hash(i*5+j);b+=(hash(i*9+j)-.5)*.09;q.push(P0())}line(g,q,2,`rgba(255,240,232,${.8*A})`);line(g,[q[2],[q[2][0]+(hash(i)-.5)*70,q[2][1]+16]],1.3,`rgba(255,240,232,${.6*A})`)}
+  const nc=Math.ceil((1-hp)*18);if(hp<.85)for(let i=0;i<nc;i++){ // çoğu dövüşün olduğu iki kenarda açılır
+    const e=i%2?1:-1,q0=i%6<4?hash(i+400)*260:hash(i+400)*rx,u=cl(1-q0/rx,0,1);let x=cx+e*u*rx,y=3-ry*Math.pow(1-Math.pow(u,KBU),1/KBU)*(i%6<4?.25+.75*hash(i*3+7):1);const q=[[x,y]];for(let j=0;j<4;j++){x-=e*(7+hash(i*5+j)*16);y+=(hash(i*9+j)-.3)*26;q.push([x,Math.min(0,y)])}line(g,q,1.6,`rgba(255,240,232,${.7*A})`);line(g,[q[2],[q[2][0]+(hash(i)-.5)*50,q[2][1]+16]],1.1,`rgba(255,240,232,${.5*A})`)}
   // kenarda dolaşan ışıltılar
-  for(let i=0;i<14;i++){const a=Math.PI+((i/14+clock*.02)%1)*Math.PI;g.globalAlpha=A*(.4+.6*ab(sin(clock*2+i)));disc(g,cx+Math.cos(a)*rx,3+sin(a)*ry,2.2,'#f3fbff')}g.globalAlpha=1;
+  {const n=Math.round(14*Math.max(1,rx/1100));for(let i=0;i<n;i++){const k=kubN(Math.PI+((i/n+clock*.012)%1)*Math.PI,rx,ry);g.globalAlpha=A*(.3+.5*ab(sin(clock*2+i)));disc(g,cx+k[0],3+k[1],2,'#f3fbff')}}g.globalAlpha=1;
   if(S.dg<1){g.globalAlpha=1-S.dg;line(g,[[TWX,-298],[cx,3-ry]],5,'#d6efff');g.globalAlpha=1}
   for(const w of rip){const k=1-w.l/.6;g.lineWidth=2.6*(1-k)+.4;g.strokeStyle=`rgba(235,247,255,${1-k})`;for(const m of[1,.55]){g.beginPath();g.ellipse(w.x,w.y,9*m+k*16*m,14*m+k*34*m,0,0,TAU);g.stroke()}}
 }
