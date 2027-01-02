@@ -556,7 +556,18 @@ function adim(C,vol,pan){const o=outAt(C,vol,pan),t=C.currentTime+.01;noise(C,t,
   for(const[f,to,d,v,a]of[[82,36,.18,.3,0],[2140,2100,.07,.04,.03],[3290,3260,.05,.028,.045],[1650,1630,.08,.03,.09]]){const w=C.createOscillator(),e=C.createGain(),q=t+a;w.frequency.setValueAtTime(f,q);w.frequency.exponentialRampToValueAtTime(to,q+d);e.gain.setValueAtTime(.0001,q);e.gain.linearRampToValueAtTime(v,q+.005);e.gain.exponentialRampToValueAtTime(.0001,q+d);w.connect(e).connect(o);w.start(q);w.stop(q+d+.02)}}
 let devAdim=0;
 function devYuru(u){const k=Math.floor(((u.wk||0)*.55+u.id)/Math.PI*1);if(k===devAdim)return;devAdim=k;if(!u.mv||!ac||mute||mode!=='play')return;const v=loud(u.x);if(v>0)adim(ac,v*.8,cl((u.x-cam)/420,-1,1)*.7)}
+// uzun savaş borusu: pes bir soluktan asıl notaya çıkar, uzun tutar, sonda düşer; ardından ormandan yankısı gelir
+function uzunBoru(C,vol,pan){
+  const o=outAt(C,vol,pan),t=C.currentTime+.03,D=5.6,e=C.createGain(),l=C.createBiquadFilter(),l2=C.createBiquadFilter(),v=C.createOscillator(),vg=C.createGain(),dl=C.createDelay(1),fb=C.createGain(),w=C.createGain(),dk=C.createBiquadFilter();
+  const P=p=>{p.setValueAtTime(.0001,t);p.linearRampToValueAtTime(.5,t+.16);p.linearRampToValueAtTime(.42,t+.72);p.linearRampToValueAtTime(.8,t+1.05);p.linearRampToValueAtTime(1,t+3.1);p.linearRampToValueAtTime(.82,t+4.5);p.linearRampToValueAtTime(.0001,t+D)};P(e.gain);
+  l.type='lowpass';l.Q.value=.9;l.frequency.setValueAtTime(260,t);l.frequency.linearRampToValueAtTime(620,t+.3);l.frequency.linearRampToValueAtTime(560,t+.75);l.frequency.linearRampToValueAtTime(1250,t+1.3);l.frequency.linearRampToValueAtTime(1700,t+3.1);l.frequency.linearRampToValueAtTime(420,t+D);
+  l2.type='peaking';l2.frequency.value=480;l2.Q.value=1;l2.gain.value=5;v.frequency.value=4.6;vg.gain.setValueAtTime(0,t);vg.gain.setValueAtTime(0,t+1.8);vg.gain.linearRampToValueAtTime(11,t+3.4);v.connect(vg);v.start(t);v.stop(t+D+.1);
+  for(const[k,ty,g,c]of[[1,'sawtooth',.34,-5],[1,'sawtooth',.34,6],[1.5,'sawtooth',.1,2],[.5,'triangle',.42,0]]){const s=C.createOscillator(),a=C.createGain(),f=s.frequency;s.type=ty;s.detune.value=c;vg.connect(s.detune);f.setValueAtTime(104*k,t);f.linearRampToValueAtTime(110*k,t+.14);f.setValueAtTime(110*k,t+.72);f.exponentialRampToValueAtTime(146.8*k,t+.98);f.setValueAtTime(146.8*k,t+4.5);f.exponentialRampToValueAtTime(124*k,t+D);a.gain.value=g;s.connect(a).connect(l);s.start(t);s.stop(t+D+.1)}
+  noise(C,t,1.2,'bandpass',900,.7,.05,l,500);l.connect(l2).connect(e).connect(o);
+  dl.delayTime.value=.46;fb.gain.value=.42;w.gain.value=.34;dk.type='lowpass';dk.frequency.value=900;e.connect(dl);dl.connect(dk).connect(fb).connect(dl);dk.connect(w).connect(o);
+}
 function voice(n){
+  if(n==='boru'){if(ac&&!mute)uzunBoru(ac,GV*.18,PAN);return}
   if(DSES[n]){if(ac&&!mute)devSes(ac,n,GV*.13,PAN);return}
   if(n==='osur'){if(ac&&!mute){const C=ac,o=outAt(C,GV*.2,PAN),t=C.currentTime+.02,d=.55+R()*.6,f=78+R()*34,w=C.createOscillator(),am=C.createGain(),lf=C.createOscillator(),lg=C.createGain(),sh=C.createWaveShaper(),b=C.createBiquadFilter(),e=C.createGain(),u=new Float32Array(129);for(let i=0;i<129;i++)u[i]=Math.tanh((i/64-1)*4);sh.curve=u; // dudak titremesi: hızlı açılıp kapanan ses
     w.type='sawtooth';w.frequency.setValueAtTime(f*1.25,t);w.frequency.linearRampToValueAtTime(f*.8,t+d*.45);w.frequency.linearRampToValueAtTime(f*1.05,t+d*.75);w.frequency.linearRampToValueAtTime(f*.62,t+d);lf.type='square';lf.frequency.setValueAtTime(34,t);lf.frequency.linearRampToValueAtTime(17,t+d);lg.gain.value=.42;am.gain.value=.55;lf.connect(lg).connect(am.gain);b.type='bandpass';b.Q.value=1.1;b.frequency.setValueAtTime(520,t);b.frequency.linearRampToValueAtTime(260,t+d);
@@ -1771,14 +1782,14 @@ function step(dt){
   if(S.fire.hp<=0&&!S.end&&!S.won){S.fire.hp=0;S.end=1;finish(0)}
 }
 function caveDown(d){
-  const k=sk(d),x=d*cpos(d);burst(x,-40,60,'#bff7e0');for(const f of S.foes)if(f.side===d)f.dead=1;snd('build');
+  const k=sk(d),x=d*cpos(d);burst(x,-40,60,'#bff7e0');for(const f of S.foes)if(f.side===d)f.dead=1;snd('boru');
   S.fell[k]=Math.min(cn(d),(S.fell[k]||0)+1);
   const e=sk(-d);if(S.cave[e]>0)S.cave[e]*=1.05;
   S.raid[k]=0;S.rday=S.day+1;S.sent=0;for(const u of S.units){if(u.rd)u.rd=2;u.rm=0} // her kovuktan sonra eve dönülür
-  if(S.fell[k]<cn(d)){S.cave[k]=1;S.cave[k]=chp();return say('Kovuk yıkıldı','Akıncılar eve dönüyor. Kalan '+left()+' kovuk %5, gölgeler %1,7 güçlendi. Sıradaki için sancağı yeniden dik.')}
+  if(S.fell[k]<cn(d)){S.cave[k]=1;S.cave[k]=chp();return} // bildirim yok, uzun boru haber verir
   S.cave[k]=0;
   if(S.cave.l<=0&&S.cave.r<=0){if(!S.boss){S.boss=1;S.bside=d;say('Bütün kovuklar yıkıldı','Ama derinde bir şey uyandı. Bu gece Dev Gölge geliyor.');snd('roar')}}
-  else say('Kovuk yıkıldı','Bu yan temizlendi. Kalan '+left()+' kovuk %5, gölgeler %1,7 güçlendi.')}
+}
 
 /* ---------- birlikte oyna ----------
    Dünya ev sahibinde döner. Ortak yalnız tuşlarını ve atının yerini yollar (presence), ev sahibi değişenleri
@@ -3829,7 +3840,7 @@ function start(d){
 }
 cv.tabIndex=-1;cv.style.outline='none';
 const hot=window.claude?.hot;hot?.snapshot?.(()=>role==='guest'||TEST?{}:mode==='play'||mode==='pause'||mode==='won'?S:{});
-window.oyun={portal,sunak,bereket,bosKoylu,SUNL,yonu,otla,tasta,disari,yuru,bas,beast,SLINES,ç,çY,RU,dilSec,label,goal,NLINES,NSOHBET,WLINES,CURSE,LCURSE,DLINES,get bubs(){return bubs},NET,K2,gather,keyframe,get role(){return role},get near(){return near},get near2(){return near2},leave,save,peri,carries,homing,label,rest,egg,hasEgg,weakest,wizard,PARCA,yeniParca,olcu,sahne,get muz(){return muz},kemikYer,okTip,OKCU,dev,devOk,golgeOl,YUM,lokma,miners,devSes,balyoz,adim,DLINES,field,get ses(){return ac?ac.state:'yok'},get S(){return S},set S(v){S=v},K,step,play,fresh,draw,cost,set mode(v){mode=v},get mode(){return mode},set cam(v){cam=v},outer,isNight,climb,loud,dens,raiders,redLeft,troops,sealed,walled,lambDays,plant,treesLeft,yaylas,besieged,five,cn,razed,cpos,caveDown,left,nextRealm,foe,nightfall,realm,weakSide,hidden,mercs,leader,decor,owner};
+window.oyun={uzunBoru,portal,sunak,bereket,bosKoylu,SUNL,yonu,otla,tasta,disari,yuru,bas,beast,SLINES,ç,çY,RU,dilSec,label,goal,NLINES,NSOHBET,WLINES,CURSE,LCURSE,DLINES,get bubs(){return bubs},NET,K2,gather,keyframe,get role(){return role},get near(){return near},get near2(){return near2},leave,save,peri,carries,homing,label,rest,egg,hasEgg,weakest,wizard,PARCA,yeniParca,olcu,sahne,get muz(){return muz},kemikYer,okTip,OKCU,dev,devOk,golgeOl,YUM,lokma,miners,devSes,balyoz,adim,DLINES,field,get ses(){return ac?ac.state:'yok'},get S(){return S},set S(v){S=v},K,step,play,fresh,draw,cost,set mode(v){mode=v},get mode(){return mode},set cam(v){cam=v},outer,isNight,climb,loud,dens,raiders,redLeft,troops,sealed,walled,lambDays,plant,treesLeft,yaylas,besieged,five,cn,razed,cpos,caveDown,left,nextRealm,foe,nightfall,realm,weakSide,hidden,mercs,leader,decor,owner};
 // dil: seçilen saklanır; ilk açılışta tarayıcı Rusçaysa Rusça gelir
 new MutationObserver(L=>{if(dil!=='tr')for(const m of L)if(m.type==='characterData')çDugum(m.target);else for(const n of m.addedNodes)çDugum(n)}).observe(document.body,{childList:true,characterData:true,subtree:true});
 for(const b of document.querySelectorAll('#dil button'))b.onclick=()=>dilSec(b.dataset.d,1);
