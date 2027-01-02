@@ -1508,10 +1508,10 @@ function shatter(){ // can bitti: kubbe sabaha dek açılamaz
 }
 // own=0: ocak, kubbe ve güneş yakar; bu bizim vuruşumuz sayılmaz
 function hurtFoe(f,n,dip,own=1){if(under(f)&&!dip)return;if(own)f.vur=1;f.hp-=n;if(f.hp<=0&&!f.dead){f.dead=1;S.st.kill++;spill(f);if(f.type===3)bossDead(f);burst(f.x,f.y-14,14,'#3a2f52');burst(f.x,f.y-14,4,'#bff7e0');}}
-function foe(side,type,raid=0){const h=(1+S.day*.02)*(1+.08*(realm()-1))*portal(); // can artışı: günde %2, diyarda %8, yıkılan kovukta %1,7
+function foe(side,type,raid=0){const h=(1+S.day*.02)*(1+.08*(realm()-1))*portal(); // can artışı: günde %2, diyarda %8, yıkılan kovukta %4,7
   if(type===3){const hp=840*(1+.4*(realm()-1));S.foes.push({id:S.id++,side,type,raid:0,x:side*(cpos(side)-10),y:0,hp,max:hp,cd:1,ph:0,hit:0});snd('roar');say('Son dalga','Dev Gölge '+(side<0?'batıdan':'doğudan')+' geliyor!');return}
   S.foes.push({id:S.id++,side,type,raid,x:side*(cpos(side)-10),y:0,hp:[3,17,4,0,7,30,0,28,9][type]*(type===7?Math.min(h,2.2):h),cd:.5,ph:R()*9,hit:0})}
-const portal=()=>1.017**(razed(-1)+razed(1)); // yıkılan her kovuk gelenlerin sayısını ve canını %1,7 artırır
+const portal=()=>1.047**(razed(-1)+razed(1)); // yıkılan her kovuk gelenlerin sayısını ve canını %4,7 artırır
 const redLeft=()=>S.q.length+S.foes.filter(f=>!f.raid&&!f.dead&&f.type!==3).length; // Dev Gölge ayrı sayılır
 function nightfall(){
   S.hold=0;
